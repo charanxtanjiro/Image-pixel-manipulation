@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pixel Grid Viewer</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+        h1 {
+            margin: 0;
+            color: #60a5fa;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+        .info-section {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3b82f6;
+        }
+        .info-section h3 {
+            margin-top: 0;
+            color: #60a5fa;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 18px;
+            color: #60a5fa;
+            font-weight: bold;
+        }
+        .pixel-grid {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        .grid-table {
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .grid-table td {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: #64748b;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .grid-table td:hover {
+            border: 2px solid white;
+            z-index: 10;
+        }
+        .pixel-legend {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+        .pixel-legend h4 {
+            margin-top: 0;
+            color: #60a5fa;
+        }
+        .sample-pixels {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .sample-pixel {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sample-color {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #334155;
+            border-radius: 4px;
+        }
+        .sample-rgb {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .watermark-status {
+            background: #065f46;
+            color: #dcfce7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #10b981;
+        }
+        .watermark-status.warning {
+            background: #78350f;
+            color: #fef3c7;
+            border-left-color: #f59e0b;
+        }
+        .statistics {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+        .statistics h3 {
+            margin-top: 0;
+            color: #60a5fa;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .stat-item {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 20px;
+            color: #10b981;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Pixel Grid Viewer</h1>
+            <div class="action-buttons">
+                <a href="/" class="btn btn-secondary">← Back</a>
+                <a href="/pixel-manipulation/{{ filename }}" class="btn btn-primary" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">⚡ Manipulate Pixels</a>
+                <button class="btn btn-success" onclick="exportExcel()">📥 Export to Excel</button>
+            </div>
+        </div>
+
+        <div class="watermark-status">
+            <strong>✅ Watermark Status:</strong> This image contains an invisible LSB watermark. The pixel data below shows the exact RGB values where the watermark is embedded.
+        </div>
+
+        <div class="info-section">
+            <h3>Image Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Dimensions</div>
+                    <div class="info-value">{{ grid.width }} × {{ grid.height }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Total Pixels</div>
+                    <div class="info-value">{{ grid.width * grid.height }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Watermark</div>
+                    <div class="info-value" style="color: #10b981;">LSB Encoded</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pixel-grid">
+            <h3 style="margin-top: 0; color: #60a5fa;">Pixel Grid (Hover over pixels to see RGB values)</h3>
+            <table class="grid-table">
+                {% for row in grid.grid %}
+                <tr>
+                    {% for pixel in row %}
+                    <td style="background-color: #{{ pixel.hex }}" 
+                        title="RGB({{ pixel.r }}, {{ pixel.g }}, {{ pixel.b }})"
+                        onclick="showPixelInfo({{ pixel.r }}, {{ pixel.g }}, {{ pixel.b }})">
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="pixel-legend">
+            <h4>How to Read the Grid</h4>
+            <p style="margin: 0 0 10px 0; font-size: 14px;">Each colored square represents one pixel. Hover over any pixel to see its exact RGB values. The color shown is the actual pixel color from your image. Watermark data is encoded in the least significant bits (LSB) and is invisible to the human eye.</p>
+            <div class="sample-pixels" id="samplePixels"></div>
+        </div>
+
+        <div class="statistics">
+            <h3>Pixel Statistics</h3>
+            <div class="stat-grid" id="stats">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn btn-primary" onclick="location.href='/'">Return to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const grid = {{ grid.grid|tojson }};
+        const filename = "{{ filename }}";
+
+        function showPixelInfo(r, g, b) {
+            alert(`RGB(${r}, ${g}, ${b})\nHex: #${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`);
+        }
+
+        function exportExcel() {
+            window.location.href = `/export-excel/${filename}`;
+        }
+
+        function calculateStats() {
+            let rValues = [], gValues = [], bValues = [];
+            
+            grid.forEach(row => {
+                row.forEach(pixel => {
+                    rValues.push(pixel.r);
+                    gValues.push(pixel.g);
+                    bValues.push(pixel.b);
+                });
+            });
+
+            const avg = (arr) => Math.round(arr.reduce((a,b) => a+b) / arr.length);
+            const min = (arr) => Math.min(...arr);
+            const max = (arr) => Math.max(...arr);
+
+            return {
+                r: { avg: avg(rValues), min: min(rValues), max: max(rValues) },
+                g: { avg: avg(gValues), min: min(gValues), max: max(gValues) },
+                b: { avg: avg(bValues), min: min(bValues), max: max(bValues) }
+            };
+        }
+
+        function initStats() {
+            const stats = calculateStats();
+            const statsDiv = document.getElementById('stats');
+            
+            Object.keys(stats).forEach(channel => {
+                const s = stats[channel];
+                statsDiv.innerHTML += `
+                    <div class="stat-item">
+                        <div style="font-size: 14px; color: ${channel === 'r' ? '#ef4444' : channel === 'g' ? '#10b981' : '#3b82f6'}; font-weight: bold;">${channel.toUpperCase()} Channel</div>
+                        <div class="stat-label">Avg: ${s.avg}</div>
+                        <div class="stat-label">Min: ${s.min}, Max: ${s.max}</div>
+                    </div>
+                `;
+            });
+
+            // Show sample pixels
+            const sampleDiv = document.getElementById('samplePixels');
+            const samples = [
+                {r: 255, g: 0, b: 0},
+                {r: 0, g: 255, b: 0},
+                {r: 0, g: 0, b: 255},
+                {r: 255, g: 255, b: 0}
+            ];
+            
+            samples.forEach(s => {
+                const hex = `${s.r.toString(16).padStart(2, '0')}${s.g.toString(16).padStart(2, '0')}${s.b.toString(16).padStart(2, '0')}`;
+                sampleDiv.innerHTML += `
+                    <div class="sample-pixel">
+                        <div class="sample-color" style="background-color: #${hex};"></div>
+                        <div class="sample-rgb">RGB(${s.r}, ${s.g}, ${s.b})<br>#${hex}</div>
+                    </div>
+                `;
+            });
+        }
+
+        initStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attack Result - {{ attack_type }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1f2937;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .header p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .image-box {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .image-box-title {
+            background: #3b82f6;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+        }
+        .image-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .info-box h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .info-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .info-label {
+            color: #666;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #333;
+            font-size: 14px;
+        }
+        .back-btn {
+            background: #6b7280;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .back-btn:hover {
+            background: #4b5563;
+        }
+        .attack-level {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .attack-easy {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .attack-medium {
+            background: #fed7aa;
+            color: #92400e;
+        }
+        .attack-hard {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        @media (max-width: 900px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔨 Watermark Attack Simulation: {{ attack_type }}</h1>
+            <p>Compare original image with attacked version to test watermark robustness</p>
+        </div>
+
+        <div class="comparison">
+            <div class="image-box">
+                <div class="image-box-title">✅ Original Image (with invisible watermark)</div>
+                <img src="{{ url_for('uploaded_file', filename=original_filename) }}" alt="Original">
+            </div>
+            <div class="image-box">
+                <div class="image-box-title">⚠️ After Attack: {{ attack_type }}</div>
+                <img src="{{ url_for('uploaded_file', filename=attacked_filename) }}" alt="Attacked">
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h2>Attack Information</h2>
+            <div class="info-item">
+                <div class="info-label">Attack Type</div>
+                <div class="info-value">{{ attack_type }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Visual Comparison</div>
+                <div class="info-value">
+                    View the original and attacked versions side-by-side to see how the watermark survives.
+                    <br><br>
+                    <strong>Key Points:</strong>
+                    <ul style="margin: 10px 0;">
+                        <li>Original has an invisible watermark embedded</li>
+                        <li>The attack applies transformations to test robustness</li>
+                        <li>A robust watermark should survive the attack while maintaining image quality</li>
+                        <li>Attackers try to remove or corrupt watermarks</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Expected Watermark Survival</div>
+                <div class="info-value">
+                    {% if attack_type == "JPEG Compression (50% quality)" %}
+                    <span class="attack-level attack-easy">⭐ Easy - Watermark should survive</span>
+                    <p>JPEG compression is a lossy format but usually preserves watermarks in middle-frequency components.</p>
+                    {% elif attack_type == "Gaussian Noise Added" %}
+                    <span class="attack-level attack-easy">⭐ Easy - Watermark should survive</span>
+                    <p>Noise in the spatial domain doesn't significantly affect DCT watermarks.</p>
+                    {% elif attack_type == "Gaussian Blur Filter" %}
+                    <span class="attack-level attack-medium">⭐⭐ Medium - Watermark may degrade</span>
+                    <p>Blur can affect high-frequency components where watermarks are embedded.</p>
+                    {% elif attack_type == "Brightness & Contrast Adjustment" %}
+                    <span class="attack-level attack-medium">⭐⭐ Medium - Watermark should mostly survive</span>
+                    <p>Linear intensity scaling affects DCT coefficients proportionally.</p>
+                    {% elif attack_type == "5-Degree Rotation" %}
+                    <span class="attack-level attack-hard">⭐⭐⭐ Hard - Watermark may be lost</span>
+                    <p>Geometric transformations are the strongest attacks against frequency-domain watermarks.</p>
+                    {% elif attack_type == "Resize to 50% then back" %}
+                    <span class="attack-level attack-hard">⭐⭐⭐ Hard - Watermark may be lost</span>
+                    <p>Interpolation during resizing can significantly distort embedded watermarks.</p>
+                    {% elif attack_type == "Crop 10% from edges" %}
+                    <span class="attack-level attack-hard">⭐⭐⭐⭐ Very Hard - Watermark may be lost</span>
+                    <p>Cropping removes portions of the image and can destroy localized watermark data.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <a href="javascript:history.back()" class="back-btn">← Back to Gallery</a>
+        <a href="/detect-watermark/{{ attacked_filename }}" target="_blank" class="back-btn" style="background:#10b981;">🔍 Detect Watermark on Attacked Image</a>
+    </div>
+</body>
+</html>
