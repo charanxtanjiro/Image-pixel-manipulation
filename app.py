@@ -913,7 +913,7 @@ def api_pixel_manipulate_gray_multi(filename):
 
         req_data = request.get_json() or {}
         percentages = req_data.get("percentages", [5.0, 10.0, 25.0, 50.0, 75.0, 100.0])
-        method = req_data.get("method", "gray_noise")
+        method = req_data.get("method") or req_data.get("op_type") or "gray_noise"
         intensity = int(req_data.get("intensity", 50))
         roi = req_data.get("roi", None)
         gray_method = req_data.get("gray_method", "luminance")
@@ -1355,21 +1355,44 @@ def health():
         return jsonify({"status": "error"}), 500
 
 
+def _wants_json_error():
+    return (
+        request.path.startswith("/api/")
+        or request.path.startswith("/upload")
+        or request.path.startswith("/convert-pixels")
+        or request.is_json
+    )
+
+
 @app.errorhandler(400)
 def bad_request(error):
     app.logger.error(f"Bad request: {error}")
+    if _wants_json_error():
+        return jsonify({"success": False, "error": "Bad request"}), 400
     return render_template("error.html", message="Bad request"), 400
 
 
 @app.errorhandler(404)
 def not_found(error):
     app.logger.error(f"Not found: {error}")
+    if _wants_json_error():
+        return jsonify({"success": False, "error": "Endpoint or resource not found"}), 404
     return render_template("error.html", message="Page not found"), 404
+
+
+@app.errorhandler(413)
+def request_entity_too_large(error):
+    app.logger.error(f"File too large: {error}")
+    if _wants_json_error():
+        return jsonify({"success": False, "error": "Uploaded file exceeds maximum allowed size"}), 413
+    return render_template("error.html", message="Uploaded file is too large"), 413
 
 
 @app.errorhandler(500)
 def internal_error(error):
     app.logger.error(f"Internal error: {error}")
+    if _wants_json_error():
+        return jsonify({"success": False, "error": "Internal server error"}), 500
     return render_template("error.html", message="Internal server error"), 500
 
 
