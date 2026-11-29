@@ -958,7 +958,7 @@ class PixelManipulator:
     # RGB PERCENTAGE AND ROI MANIPULATION ENGINE
     # =========================================================================
 
-    def manipulate_image(self, image_path, output_path, percentage=10.0, method='noise', intensity=50, roi=None, seed=None):
+    def manipulate_image(self, image_path, output_path, percentage=10.0, method='noise', intensity=50, roi=None, seed=None, lightweight=False):
         """
         Manipulate a chosen percentage of pixels in the image or within a selected ROI area.
         """
@@ -1053,7 +1053,8 @@ class PixelManipulator:
                 intensity=intensity,
                 requested_percentage=percentage,
                 num_manipulated=num_to_manipulate,
-                roi=parsed_roi
+                roi=parsed_roi,
+                lightweight=lightweight
             )
 
         except Exception as e:
@@ -1089,7 +1090,8 @@ class PixelManipulator:
                     method=method,
                     intensity=intensity,
                     roi=roi,
-                    seed=42 + int(pct * 10)
+                    seed=42 + int(pct * 10),
+                    lightweight=True
                 )
 
                 if tier_stat.get('success'):
@@ -1348,7 +1350,7 @@ class PixelManipulator:
             app_logger.error(f"Error in custom byte manipulation: {e}", exc_info=True)
             return {'success': False, 'error': str(e)}
 
-    def _build_stats_payload(self, img_rgb_orig, manip_rgb_uint8, chosen_mask_2d, image_path, output_path, method, intensity, requested_percentage, num_manipulated, roi=None, custom_details=None):
+    def _build_stats_payload(self, img_rgb_orig, manip_rgb_uint8, chosen_mask_2d, image_path, output_path, method, intensity, requested_percentage, num_manipulated, roi=None, custom_details=None, lightweight=False):
         """
         Fast vectorized helper method to compute error metrics, watermark robustness,
         RGB channel stats, display grid, and per-pixel records.
@@ -1360,30 +1362,32 @@ class PixelManipulator:
         manip_bgr = cv2.cvtColor(manip_rgb_uint8, cv2.COLOR_RGB2BGR)
         cv2.imwrite(output_path, manip_bgr)
 
-        # Generate Difference Heatmap Mask
-        heatmap_path = output_path.rsplit('.', 1)[0] + "_heatmap.png"
-        diff_visual = np.zeros((height, width, 3), dtype=np.uint8)
-        diff_visual[chosen_mask_2d] = [255, 60, 60]
-        
-        orig_gray = cv2.cvtColor(img_rgb_orig, cv2.COLOR_RGB2GRAY)
-        orig_gray_3ch = cv2.cvtColor(orig_gray, cv2.COLOR_GRAY2BGR)
-        heatmap_bgr = cv2.addWeighted(orig_gray_3ch, 0.35, diff_visual, 0.65, 0)
-        
-        if roi:
-            rx1 = int(roi.get('x1', roi.get('x', 0)))
-            ry1 = int(roi.get('y1', roi.get('y', 0)))
-            rx2 = int(roi.get('x2', rx1 + roi.get('w', roi.get('width', 0))))
-            ry2 = int(roi.get('y2', ry1 + roi.get('h', roi.get('height', 0))))
-            cv2.rectangle(heatmap_bgr, (rx1, ry1), (rx2, ry2), (255, 255, 0), 1)
-        if custom_details and isinstance(custom_details.get('op_params'), dict) and 'blocks' in custom_details['op_params']:
-            for blk in custom_details['op_params']['blocks']:
-                bx1 = int(blk.get('x', blk.get('x1', 0)))
-                by1 = int(blk.get('y', blk.get('y1', 0)))
-                bw = int(blk.get('w', blk.get('width', 1)))
-                bh = int(blk.get('h', blk.get('height', 1)))
-                cv2.rectangle(heatmap_bgr, (bx1, by1), (bx1 + bw, by1 + bh), (0, 255, 255), 1)
+        # Generate Difference Heatmap Mask (skipped in lightweight multi-tier mode)
+        heatmap_path = ""
+        if not lightweight:
+            heatmap_path = output_path.rsplit('.', 1)[0] + "_heatmap.png"
+            diff_visual = np.zeros((height, width, 3), dtype=np.uint8)
+            diff_visual[chosen_mask_2d] = [255, 60, 60]
 
-        cv2.imwrite(heatmap_path, heatmap_bgr)
+            orig_gray = cv2.cvtColor(img_rgb_orig, cv2.COLOR_RGB2GRAY)
+            orig_gray_3ch = cv2.cvtColor(orig_gray, cv2.COLOR_GRAY2BGR)
+            heatmap_bgr = cv2.addWeighted(orig_gray_3ch, 0.35, diff_visual, 0.65, 0)
+
+            if roi:
+                rx1 = int(roi.get('x1', roi.get('x', 0)))
+                ry1 = int(roi.get('y1', roi.get('y', 0)))
+                rx2 = int(roi.get('x2', rx1 + roi.get('w', roi.get('width', 0))))
+                ry2 = int(roi.get('y2', ry1 + roi.get('h', roi.get('height', 0))))
+                cv2.rectangle(heatmap_bgr, (rx1, ry1), (rx2, ry2), (255, 255, 0), 1)
+            if custom_details and isinstance(custom_details.get('op_params'), dict) and 'blocks' in custom_details['op_params']:
+                for blk in custom_details['op_params']['blocks']:
+                    bx1 = int(blk.get('x', blk.get('x1', 0)))
+                    by1 = int(blk.get('y', blk.get('y1', 0)))
+                    bw = int(blk.get('w', blk.get('width', 1)))
+                    bh = int(blk.get('h', blk.get('height', 1)))
+                    cv2.rectangle(heatmap_bgr, (bx1, by1), (bx1 + bw, by1 + bh), (0, 255, 255), 1)
+
+            cv2.imwrite(heatmap_path, heatmap_bgr)
 
         # Overall Error Metrics using compact int16/float32
         diff_i16 = img_rgb_orig.astype(np.int16) - manip_rgb_uint8.astype(np.int16)
@@ -1395,124 +1399,127 @@ class PixelManipulator:
             image_path, output_path
         )
 
-        # Channel Statistics
+        # Channel Statistics, Display Grid, and Pixel Records (skipped in lightweight multi-tier mode)
         channel_stats = {}
-        for ch_idx, ch_name in enumerate(['red', 'green', 'blue']):
-            o_ch = img_rgb_orig[:, :, ch_idx]
-            m_ch = manip_rgb_uint8[:, :, ch_idx]
-            channel_stats[ch_name] = {
-                'orig_min': int(np.min(o_ch)),
-                'orig_max': int(np.max(o_ch)),
-                'orig_mean': round(float(np.mean(o_ch)), 2),
-                'orig_std': round(float(np.std(o_ch)), 2),
-                'orig_median': int(np.median(o_ch)),
-                'manip_min': int(np.min(m_ch)),
-                'manip_max': int(np.max(m_ch)),
-                'manip_mean': round(float(np.mean(m_ch)), 2),
-                'manip_std': round(float(np.std(m_ch)), 2),
-                'manip_median': int(np.median(m_ch)),
-                'mae': round(float(np.mean(np.abs(o_ch.astype(np.float64) - m_ch.astype(np.float64)))), 2),
-                'mse': round(float(np.mean((o_ch.astype(np.float64) - m_ch.astype(np.float64)) ** 2)), 2),
-            }
-
-        # Generate Sampled Display Grid (Max 40x40)
-        max_grid_dim = 40
-        scale = min(1.0, max_grid_dim / max(width, height))
-        grid_w = max(1, int(round(width * scale)))
-        grid_h = max(1, int(round(height * scale)))
-
-        orig_resized = cv2.resize(img_rgb_orig, (grid_w, grid_h), interpolation=cv2.INTER_NEAREST)
-        manip_resized = cv2.resize(manip_rgb_uint8, (grid_w, grid_h), interpolation=cv2.INTER_NEAREST)
-        mask_resized = cv2.resize(chosen_mask_2d.astype(np.uint8), (grid_w, grid_h), interpolation=cv2.INTER_NEAREST) > 0
-
         display_grid = []
-        for y in range(grid_h):
-            row = []
-            for x in range(grid_w):
-                o_r, o_g, o_b = int(orig_resized[y, x, 0]), int(orig_resized[y, x, 1]), int(orig_resized[y, x, 2])
-                m_r, m_g, m_b = int(manip_resized[y, x, 0]), int(manip_resized[y, x, 1]), int(manip_resized[y, x, 2])
-                row.append({
-                    'x': x,
-                    'y': y,
-                    'orig_r': o_r,
-                    'orig_g': o_g,
-                    'orig_b': o_b,
-                    'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
-                    'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
-                    'manip_r': m_r,
-                    'manip_g': m_g,
-                    'manip_b': m_b,
-                    'manip_hex': f"{m_r:02x}{m_g:02x}{m_b:02x}",
-                    'manip_bin': f"R:{m_r:08b} G:{m_g:08b} B:{m_b:08b}",
-                    'diff_r': m_r - o_r,
-                    'diff_g': m_g - o_g,
-                    'diff_b': m_b - o_b,
-                    'is_manipulated': bool(mask_resized[y, x])
-                })
-            display_grid.append(row)
-
-        # Build Pixel Records List
         pixel_records = []
-        y_indices, x_indices = np.where(chosen_mask_2d)
-        max_manip_records = min(len(y_indices), 1000)
-        
-        orig_r, orig_g, orig_b = img_rgb_orig[:, :, 0], img_rgb_orig[:, :, 1], img_rgb_orig[:, :, 2]
-        manip_r, manip_g, manip_b = manip_rgb_uint8[:, :, 0], manip_rgb_uint8[:, :, 1], manip_rgb_uint8[:, :, 2]
+        grid_w, grid_h = 0, 0
 
-        if len(y_indices) > 0:
-            if len(y_indices) > max_manip_records:
-                selected_sample = np.random.choice(len(y_indices), size=max_manip_records, replace=False)
-                sampled_y, sampled_x = y_indices[selected_sample], x_indices[selected_sample]
-            else:
-                sampled_y, sampled_x = y_indices, x_indices
+        if not lightweight:
+            for ch_idx, ch_name in enumerate(['red', 'green', 'blue']):
+                o_ch = img_rgb_orig[:, :, ch_idx]
+                m_ch = manip_rgb_uint8[:, :, ch_idx]
+                channel_stats[ch_name] = {
+                    'orig_min': int(np.min(o_ch)),
+                    'orig_max': int(np.max(o_ch)),
+                    'orig_mean': round(float(np.mean(o_ch)), 2),
+                    'orig_std': round(float(np.std(o_ch)), 2),
+                    'orig_median': int(np.median(o_ch)),
+                    'manip_min': int(np.min(m_ch)),
+                    'manip_max': int(np.max(m_ch)),
+                    'manip_mean': round(float(np.mean(m_ch)), 2),
+                    'manip_std': round(float(np.std(m_ch)), 2),
+                    'manip_median': int(np.median(m_ch)),
+                    'mae': round(float(np.mean(np.abs(o_ch.astype(np.float32) - m_ch.astype(np.float32)))), 2),
+                    'mse': round(float(np.mean((o_ch.astype(np.float32) - m_ch.astype(np.float32)) ** 2)), 2),
+                }
 
-            for y, x in zip(sampled_y, sampled_x):
-                o_r, o_g, o_b = int(orig_r[y, x]), int(orig_g[y, x]), int(orig_b[y, x])
-                m_r, m_g, m_b = int(manip_r[y, x]), int(manip_g[y, x]), int(manip_b[y, x])
-                pixel_records.append({
-                    'x': int(x),
-                    'y': int(y),
-                    'orig_r': o_r,
-                    'orig_g': o_g,
-                    'orig_b': o_b,
-                    'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
-                    'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
-                    'manip_r': m_r,
-                    'manip_g': m_g,
-                    'manip_b': m_b,
-                    'manip_hex': f"{m_r:02x}{m_g:02x}{m_b:02x}",
-                    'manip_bin': f"R:{m_r:08b} G:{m_g:08b} B:{m_b:08b}",
-                    'diff_r': m_r - o_r,
-                    'diff_g': m_g - o_g,
-                    'diff_b': m_b - o_b,
-                    'is_manipulated': True
-                })
+            # Generate Sampled Display Grid (Max 40x40)
+            max_grid_dim = 40
+            scale = min(1.0, max_grid_dim / max(width, height))
+            grid_w = max(1, int(round(width * scale)))
+            grid_h = max(1, int(round(height * scale)))
 
-        unchanged_y, unchanged_x = np.where(~chosen_mask_2d)
-        max_unchanged = min(len(unchanged_y), max(200, 1200 - len(pixel_records)))
-        if max_unchanged > 0:
-            sampled_unchanged = np.random.choice(len(unchanged_y), size=max_unchanged, replace=False)
-            for idx in sampled_unchanged:
-                y, x = unchanged_y[idx], unchanged_x[idx]
-                o_r, o_g, o_b = int(orig_r[y, x]), int(orig_g[y, x]), int(orig_b[y, x])
-                pixel_records.append({
-                    'x': int(x),
-                    'y': int(y),
-                    'orig_r': o_r,
-                    'orig_g': o_g,
-                    'orig_b': o_b,
-                    'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
-                    'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
-                    'manip_r': o_r,
-                    'manip_g': o_g,
-                    'manip_b': o_b,
-                    'manip_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
-                    'manip_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
-                    'diff_r': 0,
-                    'diff_g': 0,
-                    'diff_b': 0,
-                    'is_manipulated': False
-                })
+            orig_resized = cv2.resize(img_rgb_orig, (grid_w, grid_h), interpolation=cv2.INTER_NEAREST)
+            manip_resized = cv2.resize(manip_rgb_uint8, (grid_w, grid_h), interpolation=cv2.INTER_NEAREST)
+            mask_resized = cv2.resize(chosen_mask_2d.astype(np.uint8), (grid_w, grid_h), interpolation=cv2.INTER_NEAREST) > 0
+
+            for y in range(grid_h):
+                row = []
+                for x in range(grid_w):
+                    o_r, o_g, o_b = int(orig_resized[y, x, 0]), int(orig_resized[y, x, 1]), int(orig_resized[y, x, 2])
+                    m_r, m_g, m_b = int(manip_resized[y, x, 0]), int(manip_resized[y, x, 1]), int(manip_resized[y, x, 2])
+                    row.append({
+                        'x': x,
+                        'y': y,
+                        'orig_r': o_r,
+                        'orig_g': o_g,
+                        'orig_b': o_b,
+                        'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                        'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
+                        'manip_r': m_r,
+                        'manip_g': m_g,
+                        'manip_b': m_b,
+                        'manip_hex': f"{m_r:02x}{m_g:02x}{m_b:02x}",
+                        'manip_bin': f"R:{m_r:08b} G:{m_g:08b} B:{m_b:08b}",
+                        'diff_r': m_r - o_r,
+                        'diff_g': m_g - o_g,
+                        'diff_b': m_b - o_b,
+                        'is_manipulated': bool(mask_resized[y, x])
+                    })
+                display_grid.append(row)
+
+            # Build Pixel Records List
+            y_indices, x_indices = np.where(chosen_mask_2d)
+            max_manip_records = min(len(y_indices), 1000)
+
+            orig_r, orig_g, orig_b = img_rgb_orig[:, :, 0], img_rgb_orig[:, :, 1], img_rgb_orig[:, :, 2]
+            manip_r, manip_g, manip_b = manip_rgb_uint8[:, :, 0], manip_rgb_uint8[:, :, 1], manip_rgb_uint8[:, :, 2]
+
+            if len(y_indices) > 0:
+                if len(y_indices) > max_manip_records:
+                    selected_sample = np.random.choice(len(y_indices), size=max_manip_records, replace=False)
+                    sampled_y, sampled_x = y_indices[selected_sample], x_indices[selected_sample]
+                else:
+                    sampled_y, sampled_x = y_indices, x_indices
+
+                for y, x in zip(sampled_y, sampled_x):
+                    o_r, o_g, o_b = int(orig_r[y, x]), int(orig_g[y, x]), int(orig_b[y, x])
+                    m_r, m_g, m_b = int(manip_r[y, x]), int(manip_g[y, x]), int(manip_b[y, x])
+                    pixel_records.append({
+                        'x': int(x),
+                        'y': int(y),
+                        'orig_r': o_r,
+                        'orig_g': o_g,
+                        'orig_b': o_b,
+                        'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                        'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
+                        'manip_r': m_r,
+                        'manip_g': m_g,
+                        'manip_b': m_b,
+                        'manip_hex': f"{m_r:02x}{m_g:02x}{m_b:02x}",
+                        'manip_bin': f"R:{m_r:08b} G:{m_g:08b} B:{m_b:08b}",
+                        'diff_r': m_r - o_r,
+                        'diff_g': m_g - o_g,
+                        'diff_b': m_b - o_b,
+                        'is_manipulated': True
+                    })
+
+            unchanged_y, unchanged_x = np.where(~chosen_mask_2d)
+            max_unchanged = min(len(unchanged_y), max(200, 1200 - len(pixel_records)))
+            if max_unchanged > 0:
+                sampled_unchanged = np.random.choice(len(unchanged_y), size=max_unchanged, replace=False)
+                for idx in sampled_unchanged:
+                    y, x = unchanged_y[idx], unchanged_x[idx]
+                    o_r, o_g, o_b = int(orig_r[y, x]), int(orig_g[y, x]), int(orig_b[y, x])
+                    pixel_records.append({
+                        'x': int(x),
+                        'y': int(y),
+                        'orig_r': o_r,
+                        'orig_g': o_g,
+                        'orig_b': o_b,
+                        'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                        'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
+                        'manip_r': o_r,
+                        'manip_g': o_g,
+                        'manip_b': o_b,
+                        'manip_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                        'manip_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
+                        'diff_r': 0,
+                        'diff_g': 0,
+                        'diff_b': 0,
+                        'is_manipulated': False
+                    })
 
         actual_pct = round((num_manipulated / total_pixels) * 100.0, 2)
         if roi:

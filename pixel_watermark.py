@@ -228,19 +228,16 @@ class PixelWatermark:
             
             img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
             
-            # Flatten image
-            flat_img = img_rgb.flatten()
-            
-            # Extract LSB bits
-            extracted_binary = ""
-            for pixel_value in flat_img:
-                extracted_binary += str(pixel_value & 0x01)
-            
+            # Flatten only the prefix needed for ASCII watermark extraction (max 512 chars = 4096 bits)
+            flat_img = img_rgb.reshape(-1)[:4096]
+            bits = (flat_img & 0x01).tolist()
+
             # Convert binary to text (assuming 8-bit ASCII)
             extracted_text = ""
-            for i in range(0, len(extracted_binary) - 8, 8):
-                byte = extracted_binary[i:i+8]
-                char_code = int(byte, 2)
+            for i in range(0, len(bits) - 7, 8):
+                char_code = 0
+                for b in bits[i:i+8]:
+                    char_code = (char_code << 1) | b
                 # Only accept printable ASCII characters
                 if 32 <= char_code <= 126:
                     extracted_text += chr(char_code)
