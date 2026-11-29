@@ -2386,6 +2386,15 @@
 
     <script>
         const filename = "{{ filename }}";
+
+        async function parseJsonResponse(res) {
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error(`Server returned HTTP ${res.status} (non-JSON response). Try a smaller image or log in again.`);
+            }
+        }
         let activeViewTab = 'matrix';
         let currentRoi = null;
         let selectedBitPlane = 0;
@@ -2971,7 +2980,7 @@
                     roi: currentRoi
                 })
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 if (data.success) {
                     renderMatrixTiers(data.tiers, data.roi);
@@ -3004,7 +3013,7 @@
                     roi: currentRoi
                 })
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 if (data.success) {
                     renderMatrixTiers(data.tiers, data.roi);
@@ -3063,7 +3072,7 @@
                     roi: currentRoi
                 })
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = '⚡ Apply Selected Single Percentage';
@@ -3104,7 +3113,7 @@
                     roi: currentRoi
                 })
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = '⚡ Apply Grayscale Custom Percentage';
@@ -3443,7 +3452,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = '🔄 Execute Pixel Block Exchange / Swap';
@@ -3821,7 +3830,7 @@
             }
 
             fetch(`/api/pixel-at-coord/${filename}?x=${x}&y=${y}`)
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 if (data.success) {
                     document.getElementById('currentPixelCoordBadge').textContent = `(X: ${data.x}, Y: ${data.y})`;
@@ -3893,7 +3902,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 if (btn) {
                     btn.disabled = false;
@@ -4126,7 +4135,7 @@
             document.getElementById('sipiModal').classList.add('active');
             if (!sipiCatalog) {
                 fetch('/api/sipi/catalog')
-                .then(res => res.json())
+                .then(parseJsonResponse)
                 .then(data => {
                     if (data.success) {
                         sipiCatalog = data.catalog;
@@ -4207,12 +4216,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ preset_id: presetId, name: name })
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 if (data.success) {
                     btn.innerHTML = '✅ Imported!';
                     setTimeout(() => {
-                        window.location.href = `/pixel-manipulate/${data.filename}`;
+                        window.location.href = `/pixel-manipulation/${data.filename}`;
                     }, 1000);
                 } else {
                     alert('Import Error: ' + data.error);
@@ -4245,12 +4254,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: url, name: 'web_import.png' })
             })
-            .then(res => res.json())
+            .then(parseJsonResponse)
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = '📥 Fetch & Load';
                 if (data.success) {
-                    window.location.href = `/pixel-manipulate/${data.filename}`;
+                    window.location.href = `/pixel-manipulation/${data.filename}`;
                 } else {
                     alert('URL Import Error: ' + data.error);
                 }

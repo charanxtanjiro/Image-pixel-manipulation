@@ -385,11 +385,10 @@ class PixelManipulator:
                 cv2.rectangle(heatmap_bgr, (parsed_roi['x1'], parsed_roi['y1']), (parsed_roi['x2'], parsed_roi['y2']), (255, 255, 0), 1)
             cv2.imwrite(heatmap_path, heatmap_bgr)
 
-            # Error Metrics (MSE, MAE, PSNR)
-            diff_sq = (gray_orig.astype(np.float64) - gray_manip_uint8.astype(np.float64)) ** 2
-            diff_abs = np.abs(gray_orig.astype(np.float64) - gray_manip_uint8.astype(np.float64))
-            mse_val = float(np.mean(diff_sq))
-            mae_val = float(np.mean(diff_abs))
+            # Error Metrics (MSE, MAE, PSNR) using compact int16/float32 to avoid OOM on large images
+            diff_i16 = gray_orig.astype(np.int16) - gray_manip_uint8.astype(np.int16)
+            mse_val = float(np.mean(diff_i16.astype(np.float32) ** 2))
+            mae_val = float(np.mean(np.abs(diff_i16)))
             psnr_val = 100.0 if mse_val == 0 else float(20 * math.log10(255.0 / math.sqrt(mse_val)))
 
             # Watermark check
@@ -720,11 +719,10 @@ class PixelManipulator:
                 cv2.rectangle(heatmap_bgr, (parsed_roi['x1'], parsed_roi['y1']), (parsed_roi['x2'], parsed_roi['y2']), (255, 255, 0), 1)
             cv2.imwrite(heatmap_path, heatmap_bgr)
 
-            # 6. Error Metrics (MSE, MAE, PSNR)
-            diff_sq = (gray_orig.astype(np.float64) - gray_manip_uint8.astype(np.float64)) ** 2
-            diff_abs = np.abs(gray_orig.astype(np.float64) - gray_manip_uint8.astype(np.float64))
-            mse_val = float(np.mean(diff_sq))
-            mae_val = float(np.mean(diff_abs))
+            # 6. Error Metrics (MSE, MAE, PSNR) using compact int16/float32
+            diff_i16 = gray_orig.astype(np.int16) - gray_manip_uint8.astype(np.int16)
+            mse_val = float(np.mean(diff_i16.astype(np.float32) ** 2))
+            mae_val = float(np.mean(np.abs(diff_i16)))
             psnr_val = 100.0 if mse_val == 0 else float(20 * math.log10(255.0 / math.sqrt(mse_val)))
 
             # Watermark check
@@ -1387,11 +1385,10 @@ class PixelManipulator:
 
         cv2.imwrite(heatmap_path, heatmap_bgr)
 
-        # Overall Error Metrics
-        diff_sq = (img_rgb_orig.astype(np.float64) - manip_rgb_uint8.astype(np.float64)) ** 2
-        diff_abs = np.abs(img_rgb_orig.astype(np.float64) - manip_rgb_uint8.astype(np.float64))
-        mse_val = float(np.mean(diff_sq))
-        mae_val = float(np.mean(diff_abs))
+        # Overall Error Metrics using compact int16/float32
+        diff_i16 = img_rgb_orig.astype(np.int16) - manip_rgb_uint8.astype(np.int16)
+        mse_val = float(np.mean(diff_i16.astype(np.float32) ** 2))
+        mae_val = float(np.mean(np.abs(diff_i16)))
         psnr_val = 100.0 if mse_val == 0 else float(20 * math.log10(255.0 / math.sqrt(mse_val)))
 
         watermark_survival, extracted_text, watermark_intact, robust_bit_accuracy = self._evaluate_watermark_state(
