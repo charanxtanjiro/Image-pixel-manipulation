@@ -237,19 +237,110 @@
         </div>
 
         <div class="pixel-grid">
-            <h3 style="margin-top: 0; color: #60a5fa;">Pixel Grid (Hover over pixels to see RGB values)</h3>
+            <h3 style="margin-top: 0; color: #60a5fa;">Pixel Grid (Click any pixel to modify RGB bytes 0-255 or paint block)</h3>
             <table class="grid-table">
                 {% for row in grid.grid %}
                 <tr>
                     {% for pixel in row %}
                     <td style="background-color: #{{ pixel.hex }}" 
-                        title="RGB({{ pixel.r }}, {{ pixel.g }}, {{ pixel.b }})"
-                        onclick="showPixelInfo({{ pixel.r }}, {{ pixel.g }}, {{ pixel.b }})">
+                        title="Click to edit: ({{ pixel.x }}, {{ pixel.y }}) RGB({{ pixel.r }}, {{ pixel.g }}, {{ pixel.b }})"
+                        onclick="openPixelByteModal({{ pixel.x }}, {{ pixel.y }}, {{ pixel.r }}, {{ pixel.g }}, {{ pixel.b }}, '{{ pixel.hex }}')">
                     </td>
                     {% endfor %}
                 </tr>
                 {% endfor %}
             </table>
+        </div>
+
+        <!-- PIXEL BYTE & BLOCK MODIFIER MODAL -->
+        <div id="pixelByteModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center;">
+            <div style="background: #1e293b; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 480px; padding: 24px; color: #f8fafc; box-shadow: 0 25px 60px rgba(0,0,0,0.8);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #334155; padding-bottom: 10px;">
+                    <h3 style="margin: 0; color: #ec4899; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                        🎨 Modify Pixel Block & RGB Bytes
+                    </h3>
+                    <button type="button" style="background: transparent; border: none; color: #94a3b8; font-size: 22px; cursor: pointer;" onclick="closePixelByteModal()">&times;</button>
+                </div>
+
+                <div style="background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Selected Pixel Coordinate</div>
+                        <div id="modalCoordText" style="font-size: 15px; font-weight: bold; color: #60a5fa;">(X: 0, Y: 0)</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div id="modalCurrentSwatch" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #475569;"></div>
+                        <div style="font-size: 11px;">
+                            <div id="modalCurrentRgb">RGB(0,0,0)</div>
+                            <div id="modalCurrentHex" style="color: #94a3b8;">#000000</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOCK SIZE SELECTION -->
+                <div style="margin-bottom: 14px;">
+                    <label style="font-size: 11px; color: #94a3b8; font-weight: bold; text-transform: uppercase;">Block Dimension</label>
+                    <select id="modalBlockSize" style="width: 100%; margin-top: 4px; padding: 8px; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 6px; font-family: inherit;">
+                        <option value="1">1×1 Pixel (Single Pixel)</option>
+                        <option value="2">2×2 Block (4 Pixels)</option>
+                        <option value="4">4×4 Block (16 Pixels)</option>
+                        <option value="8" selected>8×8 Block (64 Pixels)</option>
+                        <option value="16">16×16 Block (256 Pixels)</option>
+                    </select>
+                </div>
+
+                <!-- COLOR PICKER & QUICK SWATCHES -->
+                <div style="margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label style="font-size: 11px; color: #94a3b8; font-weight: bold; text-transform: uppercase;">Target Color / Byte Palette</label>
+                        <input type="color" id="modalColorPicker" value="#ff0055" oninput="modalSyncFromPicker(this.value)" style="border: none; background: transparent; cursor: pointer; width: 26px; height: 22px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;">
+                        <button type="button" style="height: 22px; background: #ef4444; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#ef4444')"></button>
+                        <button type="button" style="height: 22px; background: #22c55e; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#22c55e')"></button>
+                        <button type="button" style="height: 22px; background: #3b82f6; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#3b82f6')"></button>
+                        <button type="button" style="height: 22px; background: #06b6d4; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#06b6d4')"></button>
+                        <button type="button" style="height: 22px; background: #ec4899; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#ec4899')"></button>
+                        <button type="button" style="height: 22px; background: #eab308; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#eab308')"></button>
+                        <button type="button" style="height: 22px; background: #ffffff; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#ffffff')"></button>
+                        <button type="button" style="height: 22px; background: #000000; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; cursor: pointer;" onclick="modalApplySwatch('#000000')"></button>
+                    </div>
+                </div>
+
+                <!-- RGB BYTE SLIDERS (0 - 255 BYTE) -->
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+                    <!-- R BYTE -->
+                    <div style="background: #0f172a; padding: 6px 10px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; color: #f87171; margin-bottom: 4px;">
+                            <span>RED (R) BYTE [0-255]</span>
+                            <span id="modalRValText">255</span>
+                        </div>
+                        <input type="range" id="modalRSlider" min="0" max="255" value="255" oninput="modalSyncBytes()" style="width: 100%; accent-color: #ef4444;">
+                    </div>
+                    <!-- G BYTE -->
+                    <div style="background: #0f172a; padding: 6px 10px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; color: #4ade80; margin-bottom: 4px;">
+                            <span>GREEN (G) BYTE [0-255]</span>
+                            <span id="modalGValText">0</span>
+                        </div>
+                        <input type="range" id="modalGSlider" min="0" max="255" value="0" oninput="modalSyncBytes()" style="width: 100%; accent-color: #22c55e;">
+                    </div>
+                    <!-- B BYTE -->
+                    <div style="background: #0f172a; padding: 6px 10px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; color: #60a5fa; margin-bottom: 4px;">
+                            <span>BLUE (B) BYTE [0-255]</span>
+                            <span id="modalBValText">85</span>
+                        </div>
+                        <input type="range" id="modalBSlider" min="0" max="255" value="85" oninput="modalSyncBytes()" style="width: 100%; accent-color: #3b82f6;">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closePixelByteModal()">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btnModalApply" style="flex: 2; background: linear-gradient(135deg, #ec4899, #8b5cf6);" onclick="submitPixelByteChange()">
+                        🎨 Apply Byte Color Change
+                    </button>
+                </div>
+            </div>
         </div>
 
         <div class="pixel-legend">
@@ -273,6 +364,136 @@
     <script>
         const grid = {{ grid.grid|tojson }};
         const filename = "{{ filename }}";
+        let activePixel = { x: 0, y: 0, r: 0, g: 0, b: 0, hex: '000000' };
+
+        function hexToRgb(hex) {
+            hex = hex.replace('#', '');
+            if (hex.length === 3) {
+                hex = hex.split('').map(c => c + c).join('');
+            }
+            const num = parseInt(hex, 16);
+            return {
+                r: (num >> 16) & 255,
+                g: (num >> 8) & 255,
+                b: num & 255
+            };
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + [r, g, b].map(x => {
+                const hex = Math.max(0, Math.min(255, Math.round(x))).toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            }).join('');
+        }
+
+        function openPixelByteModal(x, y, r, g, b, hex) {
+            activePixel = { x, y, r, g, b, hex: hex.startsWith('#') ? hex : '#' + hex };
+            
+            document.getElementById('modalCoordText').textContent = `(X: ${x}, Y: ${y})`;
+            document.getElementById('modalCurrentSwatch').style.backgroundColor = activePixel.hex;
+            document.getElementById('modalCurrentRgb').textContent = `RGB(${r}, ${g}, ${b})`;
+            document.getElementById('modalCurrentHex').textContent = activePixel.hex.toUpperCase();
+
+            // Set sliders & picker to current pixel value as default
+            document.getElementById('modalRSlider').value = r;
+            document.getElementById('modalGSlider').value = g;
+            document.getElementById('modalBSlider').value = b;
+            document.getElementById('modalRValText').textContent = r;
+            document.getElementById('modalGValText').textContent = g;
+            document.getElementById('modalBValText').textContent = b;
+            document.getElementById('modalColorPicker').value = activePixel.hex;
+
+            const modal = document.getElementById('pixelByteModal');
+            modal.style.display = 'flex';
+        }
+
+        function closePixelByteModal() {
+            const modal = document.getElementById('pixelByteModal');
+            modal.style.display = 'none';
+        }
+
+        function modalSyncBytes() {
+            const r = parseInt(document.getElementById('modalRSlider').value, 10);
+            const g = parseInt(document.getElementById('modalGSlider').value, 10);
+            const b = parseInt(document.getElementById('modalBSlider').value, 10);
+
+            document.getElementById('modalRValText').textContent = r;
+            document.getElementById('modalGValText').textContent = g;
+            document.getElementById('modalBValText').textContent = b;
+
+            const hex = rgbToHex(r, g, b);
+            document.getElementById('modalColorPicker').value = hex;
+        }
+
+        function modalSyncFromPicker(hexVal) {
+            const rgb = hexToRgb(hexVal);
+            document.getElementById('modalRSlider').value = rgb.r;
+            document.getElementById('modalGSlider').value = rgb.g;
+            document.getElementById('modalBSlider').value = rgb.b;
+            document.getElementById('modalRValText').textContent = rgb.r;
+            document.getElementById('modalGValText').textContent = rgb.g;
+            document.getElementById('modalBValText').textContent = rgb.b;
+        }
+
+        function modalApplySwatch(hex) {
+            document.getElementById('modalColorPicker').value = hex;
+            modalSyncFromPicker(hex);
+        }
+
+        async function submitPixelByteChange() {
+            const btn = document.getElementById('btnModalApply');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Applying Byte Change...';
+
+            const blockSize = parseInt(document.getElementById('modalBlockSize').value, 10);
+            const r = parseInt(document.getElementById('modalRSlider').value, 10);
+            const g = parseInt(document.getElementById('modalGSlider').value, 10);
+            const b = parseInt(document.getElementById('modalBSlider').value, 10);
+
+            const payload = {
+                blocks: [
+                    {
+                        x: activePixel.x,
+                        y: activePixel.y,
+                        w: blockSize,
+                        h: blockSize,
+                        r: r,
+                        g: g,
+                        b: b,
+                        hex: rgbToHex(r, g, b)
+                    }
+                ],
+                block_size: blockSize,
+                r_val: r,
+                g_val: g,
+                b_val: b,
+                target_channel: 'all',
+                byte_op_type: 'direct_replace'
+            };
+
+            try {
+                const response = await fetch(`/api/pixel-custom-byte-manipulate/${filename}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    // Redirect to the full pixel manipulation view for rich metrics, heatmap, audit table and comparison
+                    window.location.href = `/pixel-manipulation/${filename}`;
+                } else {
+                    alert(`Error: ${data.message || 'Failed to modify pixel bytes'}`);
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            } catch (err) {
+                alert(`Network error: ${err.message}`);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
 
         function showPixelInfo(r, g, b) {
             alert(`RGB(${r}, ${g}, ${b})\nHex: #${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`);

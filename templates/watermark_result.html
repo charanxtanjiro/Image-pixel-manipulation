@@ -146,6 +146,34 @@
         .result-section.fail .confidence-fill {
             background: #ef4444;
         }
+        .verdict-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .accuracy-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .result-section.fail .accuracy-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #475569;
+            margin-top: 8px;
+        }
         .info-box {
             background: #eff6ff;
             border-left: 4px solid #3b82f6;
@@ -207,19 +235,28 @@
             <div class="status-display">
                 <div class="status-icon">✓</div>
                 <div class="status-text">
-                    <h2>Watermark Present</h2>
-                    <p>The invisible watermark was successfully extracted from the image</p>
+                    <div class="verdict-row">
+                        <h2>Watermark Present</h2>
+                        <span class="accuracy-badge">Robust Bit Accuracy: {{ robustness.robust_bit_accuracy }}%</span>
+                    </div>
+                    <p>The invisible watermark was successfully extracted from the image ({{ robustness.detection_method | default('Robust DCT + LSB') }})</p>
                 </div>
             </div>
 
             <div class="watermark-data">
                 <div class="watermark-label">Detected Watermark Text</div>
                 <div class="watermark-value">{{ robustness.extracted_text }}</div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ robustness.robust_bit_accuracy }}%;"></div>
+                </div>
+                <div class="meta-row">
+                    <span>Bit Accuracy: <strong>{{ robustness.robust_bit_accuracy }}%</strong></span>
+                    <span>Method: <strong>{{ robustness.detection_method | default('Robust DCT + LSB') }}</strong></span>
+                </div>
             </div>
 
             <div class="info-box">
-                <strong>💡 What This Means:</strong> The image contains a valid watermark that was embedded using LSB (Least Significant Bit) technology. 
-                This confirms the image authenticity and ownership claim.
+                <strong>💡 What This Means:</strong> The image contains a valid watermark embedded with both Robust DCT (survives compression, noise, blur, brightness, and resize) and LSB layers, confirming image authenticity and ownership.
             </div>
         </div>
         {% else %}
@@ -229,7 +266,10 @@
             <div class="status-display">
                 <div class="status-icon">✗</div>
                 <div class="status-text">
-                    <h2>No Valid Watermark Found</h2>
+                    <div class="verdict-row">
+                        <h2>No Valid Watermark Found</h2>
+                        <span class="accuracy-badge">Robust Bit Accuracy: {{ robustness.robust_bit_accuracy }}%</span>
+                    </div>
                     <p>The expected watermark could not be extracted from this image</p>
                 </div>
             </div>
@@ -237,11 +277,18 @@
             <div class="watermark-data">
                 <div class="watermark-label">Extraction Result</div>
                 <div class="watermark-value">{{ robustness.extracted_text }}</div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ robustness.robust_bit_accuracy }}%;"></div>
+                </div>
+                <div class="meta-row">
+                    <span>Bit Accuracy: <strong>{{ robustness.robust_bit_accuracy }}%</strong></span>
+                    <span>Method: <strong>{{ robustness.detection_method | default('None') }}</strong></span>
+                </div>
             </div>
 
             <div class="info-box">
                 <strong>⚠️ What This Means:</strong> Either the watermark was not embedded in this image, or it has been corrupted/removed 
-                through image manipulation or attacks. This could indicate unauthorized tampering.
+                through severe geometric manipulation (such as rotation, cropping, or pixelation).
             </div>
         </div>
         {% endif %}

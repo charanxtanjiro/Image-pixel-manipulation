@@ -171,20 +171,23 @@
                     <span class="attack-level attack-easy">⭐ Easy - Watermark should survive</span>
                     <p>Noise in the spatial domain doesn't significantly affect DCT watermarks.</p>
                     {% elif attack_type == "Gaussian Blur Filter" %}
-                    <span class="attack-level attack-medium">⭐⭐ Medium - Watermark may degrade</span>
-                    <p>Blur can affect high-frequency components where watermarks are embedded.</p>
+                    <span class="attack-level attack-easy">⭐ Survivable - Robust DCT watermark should survive</span>
+                    <p>Mid-low frequency differential DCT pairs preserve the watermark across 5x5 Gaussian blur.</p>
                     {% elif attack_type == "Brightness & Contrast Adjustment" %}
-                    <span class="attack-level attack-medium">⭐⭐ Medium - Watermark should mostly survive</span>
-                    <p>Linear intensity scaling affects DCT coefficients proportionally.</p>
+                    <span class="attack-level attack-easy">⭐ Survivable - Robust DCT watermark should survive</span>
+                    <p>Differential DCT pairs cancel constant brightness shifts and scale proportionally with contrast.</p>
                     {% elif attack_type == "5-Degree Rotation" %}
-                    <span class="attack-level attack-hard">⭐⭐⭐ Hard - Watermark may be lost</span>
-                    <p>Geometric transformations are the strongest attacks against frequency-domain watermarks.</p>
+                    <span class="attack-level attack-hard">⭐⭐⭐ Known Limitation - Watermark may be lost</span>
+                    <p>Geometric rotation misaligns block grids and is a known limitation without geometric re-synchronization.</p>
                     {% elif attack_type == "Resize to 50% then back" %}
-                    <span class="attack-level attack-hard">⭐⭐⭐ Hard - Watermark may be lost</span>
-                    <p>Interpolation during resizing can significantly distort embedded watermarks.</p>
+                    <span class="attack-level attack-medium">⭐⭐ Survivable - Robust DCT watermark should survive</span>
+                    <p>Low-mid frequency differential DCT components survive 50% downscale and restoration.</p>
                     {% elif attack_type == "Crop 10% from edges" %}
-                    <span class="attack-level attack-hard">⭐⭐⭐⭐ Very Hard - Watermark may be lost</span>
-                    <p>Cropping removes portions of the image and can destroy localized watermark data.</p>
+                    <span class="attack-level attack-hard">⭐⭐⭐⭐ Known Limitation - Watermark may be lost</span>
+                    <p>Edge cropping shifts block coordinates and is a known geometric limitation.</p>
+                    {% elif attack_type == "Pixelate" %}
+                    <span class="attack-level attack-hard">⭐⭐⭐⭐ Known Limitation - Watermark may be lost</span>
+                    <p>Heavy 8x8 block nearest-neighbor pixelation destroys intra-block DCT gradients.</p>
                     {% endif %}
                 </div>
             </div>

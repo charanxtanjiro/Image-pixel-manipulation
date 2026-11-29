@@ -4,9 +4,6 @@ __pycache__/
 *$py.class
 *.so
 
-# C extensions
-*.so
-
 # Distribution / packaging
 .Python
 build/
@@ -30,11 +27,15 @@ venv/
 .venv/
 ENV/
 env/
-ENV/
 
 # Environment Variables
 .env
 .env.local
+
+# Backups & OS Files
+*.bak
+.DS_Store
+Thumbs.db
 
 # IDEs and Editors
 .vscode/
@@ -43,13 +44,8 @@ ENV/
 *.swo
 *~
 
-# Operating System Files
-.DS_Store
-Thumbs.db
-
-# Project Uploads & Temporary Data
-uploads/*
-!uploads/.gitkeep
-data/temp/
+# Project Uploads & Runtime Data
+uploads/
+data/
 *.xlsx
 *.csv

@@ -1,22 +1,30 @@
 import logging
 import os
+import secrets
 import sqlite3
 import traceback
 from uuid import uuid4
 import cv2
 import numpy as np
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 from flask import Flask, redirect, render_template, request, send_from_directory, session, url_for, jsonify
 from PIL import Image
 from werkzeug.utils import secure_filename
 from pixel_watermark import PixelWatermark, get_pixel_statistics
+from robust_watermark import RobustWatermark
 from image_pixel_converter import image_to_pixel_array
 from pixel_excel_converter import PixelExcelConverter
 from pixel_manipulator import PixelManipulator
 from sipi_database_manager import SipiDatabaseManager, SIPI_MAIN_URL, SIPI_VOLUMES, SIPI_PRESETS
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "capstone-secret-key-change-in-prod")
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["UPLOAD_FOLDER"] = os.environ.get("UPLOAD_FOLDER", os.path.join(os.path.dirname(__file__), "uploads"))
 app.config["DATABASE"] = os.environ.get("DATABASE", os.path.join(os.path.dirname(__file__), "data", "app.db"))
 app.config["MAX_CONTENT_LENGTH"] = int(os.environ.get("MAX_FILE_SIZE", 16 * 1024 * 1024))
@@ -28,13 +36,14 @@ logging.basicConfig(level=logging.INFO)
 app.logger.setLevel(logging.INFO)
 
 DEFAULT_USERNAME = os.environ.get("DEFAULT_USERNAME", "admin")
-DEFAULT_PASSWORD = os.environ.get("DEFAULT_PASSWORD", "password")
+DEFAULT_PASSWORD = os.environ.get("DEFAULT_PASSWORD")
 
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
 
-# Initialize pixel watermarking, manipulator, and SIPI database manager
+# Initialize pixel watermarking, robust DCT watermarking, manipulator, and SIPI database manager
 pixel_wm = PixelWatermark(strength=5)
+robust_wm = RobustWatermark()
 pixel_converter = PixelExcelConverter()
 pixel_manipulator = PixelManipulator()
 sipi_manager = SipiDatabaseManager()
@@ -128,6 +137,18 @@ def init_db():
 init_db()
 
 
+def embed_watermarks(file_path, watermark_text="Capstone"):
+    """Embed robust DCT watermark first, then spatial LSB watermark."""
+    robust_res = robust_wm.embed(file_path, watermark_text)
+    if not robust_res.get("success"):
+        app.logger.warning(f"Robust watermark embedding skipped/warning: {robust_res.get('error')}")
+    else:
+        app.logger.info(
+            f"Robust DCT watermark embedded ({robust_res.get('redundancy')}x redundancy)"
+        )
+    pixel_wm.embed_in_lsb(file_path, watermark_text)
+
+
 def extract_lsb_watermark(image_path):
     """Extract watermark from LSB"""
     try:
@@ -200,7 +221,7 @@ def login():
             session["username"] = username
             return redirect(url_for("index"))
 
-        if username == DEFAULT_USERNAME and password == DEFAULT_PASSWORD:
+        if DEFAULT_PASSWORD and username == DEFAULT_USERNAME and password == DEFAULT_PASSWORD:
             session["logged_in"] = True
             session["username"] = username
             return redirect(url_for("index"))
@@ -297,11 +318,11 @@ def upload_file():
         except Exception as e:
             app.logger.warning(f"Format conversion skipped: {e}")
 
-        # Add pixel-level watermark (LSB method)
+        # Add robust DCT + pixel-level LSB watermarks
         try:
-            app.logger.info("Adding LSB watermark...")
-            pixel_wm.embed_in_lsb(file_path, "Capstone")
-            app.logger.info("Watermark embedded successfully")
+            app.logger.info("Adding Robust DCT + LSB watermarks...")
+            embed_watermarks(file_path, "Capstone")
+            app.logger.info("Watermarks embedded successfully")
         except Exception as e:
             app.logger.warning(f"Watermark embedding warning: {e}")
 
@@ -377,10 +398,10 @@ def api_sipi_import():
         else:
             return jsonify({"success": False, "error": "Either preset_id or url must be provided"}), 400
 
-        # Embed LSB watermark
+        # Embed Robust DCT + LSB watermarks
         try:
-            pixel_wm.embed_in_lsb(file_path, "Capstone")
-            app.logger.info(f"Watermark embedded into imported SIPI image {stored_name}")
+            embed_watermarks(file_path, "Capstone")
+            app.logger.info(f"Watermarks embedded into imported SIPI image {stored_name}")
         except Exception as e:
             app.logger.warning(f"Watermark embedding warning: {e}")
 
@@ -666,9 +687,19 @@ def api_pixel_custom_byte_manipulate(filename):
             return jsonify({"success": False, "error": "Source image not found"}), 404
         
         req_data = request.get_json() or {}
-        operation = req_data.get("operation", "set_value")
-        channels = req_data.get("channels", ["R", "G", "B"])
+        operation = req_data.get("operation", req_data.get("byte_op_type", "set_value"))
+        channels = req_data.get("channels", req_data.get("target_channel", ["R", "G", "B"]))
         op_params = req_data.get("op_params", {})
+        if "blocks" in req_data and "blocks" not in op_params:
+            op_params["blocks"] = req_data["blocks"]
+        if "r_val" in req_data and "r_val" not in op_params:
+            op_params["r_val"] = req_data["r_val"]
+        if "g_val" in req_data and "g_val" not in op_params:
+            op_params["g_val"] = req_data["g_val"]
+        if "b_val" in req_data and "b_val" not in op_params:
+            op_params["b_val"] = req_data["b_val"]
+        if "block_size" in req_data and "block_size" not in op_params:
+            op_params["block_size"] = req_data["block_size"]
         roi = req_data.get("roi", None)
         byte_range_filter = req_data.get("byte_range_filter", None)
         
@@ -687,12 +718,92 @@ def api_pixel_custom_byte_manipulate(filename):
         )
         
         if not result.get("success"):
-            return jsonify({"success": False, "error": result.get("error")}), 500
+            return jsonify({"success": False, "status": "error", "error": result.get("error")}), 500
         
+        result["status"] = "success"
+        result["stats"] = {
+            "manipulated_pixels": result.get("manipulated_count", 0),
+            "psnr": result.get("psnr", 0),
+            "mae": result.get("mae", 0),
+            "mse": result.get("mse", 0)
+        }
         return jsonify(result), 200
         
     except Exception as e:
         app.logger.error(f"API custom byte manipulation error: {e}", exc_info=True)
+        return jsonify({"success": False, "status": "error", "error": str(e)}), 500
+
+
+@app.route("/api/pixel-exchange/<filename>", methods=["POST"])
+def api_pixel_exchange(filename):
+    """API endpoint to crop, exchange (swap) or percentage-manipulate pixel blocks between slots"""
+    if "logged_in" not in session:
+        return jsonify({"success": False, "error": "Unauthorized"}), 401
+    
+    try:
+        file_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        if not os.path.exists(file_path):
+            return jsonify({"success": False, "error": "Source image not found"}), 404
+        
+        req_data = request.get_json() or {}
+        block_a = req_data.get("block_a", None)
+        block_b = req_data.get("block_b", None)
+        exchanges = req_data.get("exchanges", None)
+        mode = req_data.get("mode", "swap")
+        percentage = req_data.get("percentage", None)
+        method = req_data.get("method", "noise")
+        intensity = int(req_data.get("intensity", 50))
+        
+        base_name, ext = os.path.splitext(filename)
+        output_filename = f"{base_name}_exchange_{mode}.png"
+        output_path = os.path.join(app.config["UPLOAD_FOLDER"], output_filename)
+        
+        result = pixel_manipulator.exchange_pixel_blocks(
+            image_path=file_path,
+            output_path=output_path,
+            block_a=block_a,
+            block_b=block_b,
+            exchanges=exchanges,
+            mode=mode,
+            percentage=percentage,
+            method=method,
+            intensity=intensity
+        )
+        
+        if not result.get("success"):
+            return jsonify({"success": False, "status": "error", "error": result.get("error")}), 500
+        
+        result["status"] = "success"
+        result["stats"] = {
+            "manipulated_pixels": result.get("manipulated_count", 0),
+            "psnr": result.get("psnr", 0),
+            "mae": result.get("mae", 0),
+            "mse": result.get("mse", 0)
+        }
+        return jsonify(result), 200
+        
+    except Exception as e:
+        app.logger.error(f"API pixel exchange error: {e}", exc_info=True)
+        return jsonify({"success": False, "status": "error", "error": str(e)}), 500
+
+
+@app.route("/api/pixel-at-coord/<filename>")
+def api_pixel_at_coord(filename):
+    """Retrieve exact RGB byte values and metadata for coordinate (x, y)"""
+    if "logged_in" not in session:
+        return jsonify({"success": False, "error": "Unauthorized"}), 401
+    
+    try:
+        file_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        if not os.path.exists(file_path):
+            return jsonify({"success": False, "error": "Source image not found"}), 404
+        
+        x = int(request.args.get("x", 0))
+        y = int(request.args.get("y", 0))
+        res = pixel_manipulator.get_pixel_at(file_path, x, y)
+        return jsonify(res), (200 if res.get("success") else 400)
+    except Exception as e:
+        app.logger.error(f"API pixel at coord error: {e}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 
@@ -857,10 +968,10 @@ def api_convert_grayscale(filename):
 
         cv2.imwrite(new_file_path, gray_3ch)
 
-        # Embed watermark into grayscale image
+        # Embed Robust DCT + LSB watermarks into grayscale image
         try:
-            pixel_wm.embed_in_lsb(new_file_path, "Capstone")
-            app.logger.info(f"Watermark embedded into grayscale image: {new_stored_name}")
+            embed_watermarks(new_file_path, "Capstone")
+            app.logger.info(f"Watermarks embedded into grayscale image: {new_stored_name}")
         except Exception as e:
             app.logger.warning(f"Grayscale watermark embed warning: {e}")
 
@@ -895,7 +1006,8 @@ def export_manipulation_excel(filename):
         
         is_gray = request.args.get("is_gray", "false").lower() == "true"
         is_gray_pct = request.args.get("is_gray_percentage", "false").lower() == "true" or (is_gray and request.args.get("gray_percentage") is not None)
-        is_custom = request.args.get("is_custom", "false").lower() == "true"
+        is_custom = request.args.get("is_custom", "false").lower() == "true" or request.args.get("is_custom_byte", "false").lower() == "true"
+        is_exchange = request.args.get("is_exchange", "false").lower() == "true"
         base_name, ext = os.path.splitext(filename)
         
         # Parse ROI parameters if provided
@@ -946,15 +1058,47 @@ def export_manipulation_excel(filename):
                 op_params=op_params,
                 roi=roi
             )
+        elif is_exchange:
+            mode = request.args.get("mode", "swap")
+            percentage = request.args.get("percentage")
+            method = request.args.get("method", "noise")
+            intensity = int(request.args.get("intensity", 50))
+            ax1 = int(request.args.get("ax1", 0))
+            ay1 = int(request.args.get("ay1", 0))
+            aw = int(request.args.get("aw", 16))
+            ah = int(request.args.get("ah", 16))
+            bx1 = int(request.args.get("bx1", 32))
+            by1 = int(request.args.get("by1", 32))
+            bw = int(request.args.get("bw", aw))
+            bh = int(request.args.get("bh", ah))
+            block_a = {'x': ax1, 'y': ay1, 'w': aw, 'h': ah}
+            block_b = {'x': bx1, 'y': by1, 'w': bw, 'h': bh}
+            manipulated_filename = f"{base_name}_exchange_{mode}.png"
+            manipulated_path = os.path.join(app.config["UPLOAD_FOLDER"], manipulated_filename)
+            stats_payload = pixel_manipulator.exchange_pixel_blocks(
+                image_path=file_path,
+                output_path=manipulated_path,
+                block_a=block_a,
+                block_b=block_b,
+                mode=mode,
+                percentage=percentage,
+                method=method,
+                intensity=intensity
+            )
         elif is_custom:
-            operation = request.args.get("operation", "set_value")
-            channels = request.args.getlist("channels") or ["R", "G", "B"]
+            operation = request.args.get("operation") or request.args.get("byte_op_type") or "set_value"
+            channel_param = request.args.get("channel") or request.args.get("target_channel") or "all"
+            channels = request.args.getlist("channels") or ([channel_param] if channel_param else ["R", "G", "B"])
             val = request.args.get("value")
             delta = request.args.get("delta")
             mask = request.args.get("mask")
             min_val = request.args.get("min_val")
             max_val = request.args.get("max_val")
             hex_color = request.args.get("hex_color")
+            r_val = request.args.get("r_val")
+            g_val = request.args.get("g_val")
+            b_val = request.args.get("b_val")
+            blocks_json = request.args.get("blocks")
             
             op_params = {}
             if val is not None: op_params['value'] = int(val)
@@ -963,6 +1107,15 @@ def export_manipulation_excel(filename):
             if min_val is not None: op_params['min_val'] = int(min_val)
             if max_val is not None: op_params['max_val'] = int(max_val)
             if hex_color is not None: op_params['hex_color'] = hex_color
+            if r_val is not None: op_params['r_val'] = int(r_val)
+            if g_val is not None: op_params['g_val'] = int(g_val)
+            if b_val is not None: op_params['b_val'] = int(b_val)
+            if blocks_json:
+                try:
+                    import json
+                    op_params['blocks'] = json.loads(blocks_json)
+                except Exception:
+                    pass
             
             manipulated_filename = f"{base_name}_custom_{operation}.png"
             manipulated_path = os.path.join(app.config["UPLOAD_FOLDER"], manipulated_filename)
@@ -1015,25 +1168,50 @@ def export_manipulation_excel(filename):
 
 @app.route("/detect-watermark/<filename>")
 def detect_watermark(filename):
-    """Detect watermark"""
+    """Detect watermark using both LSB and robust DCT verification."""
     if "logged_in" not in session:
         return redirect(url_for("login"))
-    
+
     try:
         file_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         if not os.path.exists(file_path):
             return render_template("error.html", message="Image not found"), 404
-        
-        watermark_text = extract_lsb_watermark(file_path)
-        watermark_detected = watermark_text and "Capstone" in watermark_text
-        
+
+        lsb_text = extract_lsb_watermark(file_path)
+        lsb_detected = bool(lsb_text and "Capstone" in lsb_text)
+
+        robust_res = robust_wm.detect(file_path, expected_watermark="Capstone")
+        robust_detected = bool(robust_res.get("detected"))
+        robust_bit_accuracy = robust_res.get("robust_bit_accuracy", 0.0)
+
+        watermark_detected = lsb_detected or robust_detected
+        if lsb_detected:
+            extracted_text = lsb_text
+        elif robust_detected:
+            extracted_text = robust_res.get("extracted_text", "Capstone")
+        else:
+            extracted_text = robust_res.get("raw_text") or lsb_text or "No watermark found"
+
+        if lsb_detected and robust_detected:
+            detection_method = "LSB + Robust DCT"
+        elif robust_detected:
+            detection_method = "Robust DCT"
+        elif lsb_detected:
+            detection_method = "LSB"
+        else:
+            detection_method = "None"
+
         robustness = {
             "watermark_detected": watermark_detected,
-            "extracted_text": watermark_text if watermark_text else "No watermark found"
+            "extracted_text": extracted_text,
+            "lsb_detected": lsb_detected,
+            "robust_detected": robust_detected,
+            "robust_bit_accuracy": robust_bit_accuracy,
+            "detection_method": detection_method,
         }
-        
+
         return render_template("watermark_result.html", filename=filename, robustness=robustness)
-        
+
     except Exception as e:
         app.logger.error(f"Watermark detection error: {e}")
         return render_template("error.html", message=f"Error: {e}"), 500
@@ -1044,16 +1222,16 @@ def attack_image(filename, attack_type):
     """Apply attack"""
     if "logged_in" not in session:
         return redirect(url_for("login"))
-    
+
     try:
         file_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         if not os.path.exists(file_path):
             return render_template("error.html", message="Image not found"), 404
-        
+
         img = cv2.imread(file_path)
         if img is None:
             return render_template("error.html", message="Failed to read image"), 500
-        
+
         attack_descriptions = {
             "compression": "JPEG Compression (50% quality)",
             "noise": "Gaussian Noise Added",
@@ -1064,12 +1242,12 @@ def attack_image(filename, attack_type):
             "crop": "Crop 10% from edges",
             "pixelate": "Pixelate"
         }
-        
+
         if attack_type == "compression":
-            temp_path = file_path + "_compressed.jpg"
-            cv2.imwrite(temp_path, img, [cv2.IMWRITE_JPEG_QUALITY, 50])
-            attacked_img = cv2.imread(temp_path)
-            os.remove(temp_path)
+            ok, encoded_buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 50])
+            if not ok:
+                return render_template("error.html", message="JPEG compression failed"), 500
+            attacked_img = cv2.imdecode(encoded_buf, cv2.IMREAD_COLOR)
         elif attack_type == "noise":
             noise = np.random.normal(0, 25, img.shape)
             attacked_img = np.clip(img + noise, 0, 255).astype(np.uint8)
@@ -1083,16 +1261,17 @@ def attack_image(filename, attack_type):
             matrix = cv2.getRotationMatrix2D(center, 5, 1.0)
             attacked_img = cv2.warpAffine(img, matrix, (w, h))
         elif attack_type == "resize":
-            attacked_img = cv2.resize(img, (img.shape[1]//2, img.shape[0]//2))
-            attacked_img = cv2.resize(attacked_img, (img.shape[1], img.shape[0]))
+            h, w = img.shape[:2]
+            attacked_img = cv2.resize(img, (max(1, w // 2), max(1, h // 2)))
+            attacked_img = cv2.resize(attacked_img, (w, h))
         elif attack_type == "crop":
             h, w = img.shape[:2]
-            margin = int(w * 0.1)
-            attacked_img = img[margin:h-margin, margin:w-margin]
+            margin = max(1, int(min(h, w) * 0.1))
+            attacked_img = img[margin:h - margin, margin:w - margin]
             attacked_img = cv2.resize(attacked_img, (w, h))
         elif attack_type == "pixelate":
             h, w = img.shape[:2]
-            temp_small = cv2.resize(img, (w//8, h//8))
+            temp_small = cv2.resize(img, (max(1, w // 8), max(1, h // 8)))
             attacked_img = cv2.resize(temp_small, (w, h), interpolation=cv2.INTER_NEAREST)
         else:
             return render_template("error.html", message="Unknown attack"), 400
@@ -1194,6 +1373,106 @@ def internal_error(error):
     return render_template("error.html", message="Internal server error"), 500
 
 
+def get_network_details(port=5000):
+    """Detect the true local network IP and generate connection details"""
+    import socket
+    ips = []
+    primary_ip = None
+
+    # Method 1: Discover primary outbound/routable IP via UDP routing table lookup
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.5)
+            s.connect(('8.8.8.8', 80))
+            candidate = s.getsockname()[0]
+            if not candidate.startswith("127.") and not candidate.startswith("169.254."):
+                primary_ip = candidate
+    except Exception:
+        primary_ip = None
+
+    # Method 2: Enumerate all host IP addresses and filter out virtual/loopback/APIPA
+    try:
+        hostname = socket.gethostname()
+        for ip in socket.gethostbyname_ex(hostname)[2]:
+            if ip.startswith("127.") or ip.startswith("169.254."):
+                continue
+            if ip not in ips:
+                ips.append(ip)
+    except Exception:
+        hostname = "localhost"
+
+    # Priority sorting: Primary IP first, then real LAN (10.x, 192.168.x except virtual adapters), VirtualBox/VMware last
+    def ip_priority(ip):
+        if primary_ip and ip == primary_ip:
+            return 0
+        if ip.startswith("192.168.56.") or ip.startswith("192.168.99."):
+            return 20  # Host-only / VirtualBox virtual adapter
+        if ip.startswith("10.") or ip.startswith("192.168.") or ip.startswith("172."):
+            return 1
+        return 5
+
+    ips.sort(key=ip_priority)
+
+    if not primary_ip and ips:
+        primary_ip = ips[0]
+    elif not primary_ip:
+        primary_ip = "127.0.0.1"
+
+    if primary_ip not in ips and primary_ip != "127.0.0.1":
+        ips.insert(0, primary_ip)
+
+    local_url = f"http://{primary_ip}:{port}"
+    login_url = f"http://{primary_ip}:{port}/login"
+    register_url = f"http://{primary_ip}:{port}/register"
+
+    return {
+        "primary_ip": primary_ip,
+        "port": port,
+        "local_url": local_url,
+        "login_url": login_url,
+        "register_url": register_url,
+        "all_ips": ips,
+        "hostname": socket.gethostname() if hasattr(socket, 'gethostname') else "localhost"
+    }
+
+
+def generate_qr_base64(data_text):
+    """Generate a base64 encoded PNG QR code image data URI"""
+    try:
+        import qrcode
+        import io
+        import base64
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=6,
+            border=2,
+        )
+        qr.add_data(data_text)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#0f172a", back_color="#ffffff")
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
+        return f"data:image/png;base64,{b64_str}"
+    except Exception as e:
+        app.logger.warning(f"QR code generation failed: {e}")
+        return None
+
+
+@app.route("/api/network-info")
+def api_network_info():
+    """API endpoint providing real-time local network link for other laptops and accounts"""
+    port = int(request.host.split(":")[-1]) if ":" in request.host else 5000
+    details = get_network_details(port=port)
+    qr_data_uri = generate_qr_base64(details["local_url"])
+    return jsonify({
+        "success": True,
+        **details,
+        "qr_image": qr_data_uri
+    }), 200
+
+
 def get_available_port(default_port=5000):
     import socket
     target_port = int(os.environ.get("PORT", default_port))
@@ -1202,7 +1481,7 @@ def get_available_port(default_port=5000):
         s.settimeout(0.5)
         if s.connect_ex(('127.0.0.1', target_port)) != 0:
             return target_port
-    
+
     # If target_port is occupied, search fallback ports
     fallback_ports = [5001, 5050, 8000, 8080, 5002, 5003]
     for port in fallback_ports:
@@ -1217,9 +1496,37 @@ def get_available_port(default_port=5000):
 
 if __name__ == "__main__":
     port = get_available_port(5000)
-    print("\n" + "=" * 60)
-    print(f"  [+] Capstone Server Starting")
-    print(f"  [+] Open in browser: http://localhost:{port} or http://127.0.0.1:{port}")
-    print("=" * 60 + "\n")
+    net_info = get_network_details(port=port)
+    primary_ip = net_info["primary_ip"]
+    local_url = net_info["local_url"]
+
+    print("\n" + "=" * 68)
+    print("  🚀 Capstone Web Application Started Successfully!")
+    print(f"  📍 Local Access (This PC):    http://localhost:{port}")
+    print(f"  📍 Local Access (This PC):    http://127.0.0.1:{port}")
+    print(f"  🌐 Network Access (Other PCs): {local_url}")
+    print(f"  👥 Account Registration Link: {net_info['register_url']}")
+    if len(net_info["all_ips"]) > 1:
+        print("  📡 All Network Interfaces:")
+        for ip in net_info["all_ips"]:
+            print(f"     - http://{ip}:{port}")
+    print("=" * 68)
+    print("  📱 SCAN QR CODE WITH OTHER LAPTOP / MOBILE TO OPEN:")
+    try:
+        import qrcode
+        qr = qrcode.QRCode(box_size=1, border=1)
+        qr.add_data(local_url)
+        qr.print_ascii(invert=True)
+    except Exception:
+        pass
+    print("=" * 68)
+    print("  💡 HOW TO CONNECT FROM ANOTHER LAPTOP OR ACCOUNT:")
+    print("     1. Connect the other laptop to the same Wi-Fi / LAN.")
+    print(f"     2. Open any browser (Chrome/Edge/Safari) and go to:")
+    print(f"        👉 {local_url}")
+    print("     3. Log in with your configured DEFAULT_USERNAME / DEFAULT_PASSWORD env credentials,")
+    print(f"     4. Or create a brand new account at: {net_info['register_url']}")
+    print("=" * 68 + "\n")
+
     app.run(host="0.0.0.0", port=port, debug=False)
 

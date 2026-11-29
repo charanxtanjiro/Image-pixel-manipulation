@@ -242,7 +242,71 @@ def run_tests():
     assert resp_gexp.status_code == 200, f"Excel download error: {resp_gexp.status_code}"
     print(f"[OK] GET /export-manipulation-excel (Grayscale % report) -> 200 OK ({len(resp_gexp.data):,} bytes)")
 
-    print("\n=== ALL ADVANCED PIXEL MANIPULATION & GRAYSCALE TESTS PASSED WITH 0 ERRORS! ===")
+    # 10. Test Pixel Block Color & 0-255 RGB Byte Manipulation
+    print("\n--- Testing Custom Pixel Block Color & Byte Manipulation (0-255 Range) ---")
+    
+    # 10a. Inspect pixel at specific coordinate
+    resp_pixel = client.get(f"/api/pixel-at-coord/{clock_flask_filename}?x=20&y=30")
+    assert resp_pixel.status_code == 200
+    pixel_data = resp_pixel.get_json()
+    assert pixel_data['success'] == True
+    assert pixel_data['pixel']['x'] == 20
+    assert pixel_data['pixel']['y'] == 30
+    assert 0 <= pixel_data['pixel']['r'] <= 255
+    assert 0 <= pixel_data['pixel']['g'] <= 255
+    assert 0 <= pixel_data['pixel']['b'] <= 255
+    print(f"[OK] GET /api/pixel-at-coord -> 200 OK (Inspected (20,30) RGB=({pixel_data['pixel']['r']},{pixel_data['pixel']['g']},{pixel_data['pixel']['b']}))")
+
+    # 10b. Custom byte manipulation with multiple pixel blocks and custom 0-255 byte values
+    resp_block = client.post(f"/api/pixel-custom-byte-manipulate/{clock_flask_filename}", json={
+        "blocks": [
+            {"x": 10, "y": 10, "w": 8, "h": 8, "r": 255, "g": 0, "b": 128, "hex": "#ff0080"},
+            {"x": 40, "y": 50, "w": 16, "h": 16, "r": 0, "g": 255, "b": 64, "hex": "#00ff40"},
+            {"x": 100, "y": 100, "w": 1, "h": 1, "r": 200, "g": 200, "b": 200, "hex": "#c8c8c8"}
+        ],
+        "block_size": 8,
+        "r_val": 255,
+        "g_val": 0,
+        "b_val": 128,
+        "target_channel": "all",
+        "byte_op_type": "direct_replace"
+    })
+    assert resp_block.status_code == 200
+    block_json = resp_block.get_json()
+    assert block_json['status'] == 'success'
+    expected_count = (8 * 8) + (16 * 16) + (1 * 1)
+    assert block_json['stats']['manipulated_pixels'] == expected_count
+    assert block_json['stats']['psnr'] > 0
+    print(f"[OK] POST /api/pixel-custom-byte-manipulate (3 Blocks = {expected_count} px) -> 200 OK | PSNR={block_json['stats']['psnr']} dB")
+
+    # 10c. Verify Excel export for custom byte blocks
+    resp_block_exp = client.get(f"/export-manipulation-excel/{clock_flask_filename}?is_custom_byte=true&r_val=255&g_val=0&b_val=128&target_channel=all&byte_op_type=direct_replace")
+    assert resp_block_exp.status_code == 200
+    print(f"[OK] GET /export-manipulation-excel (Custom Block Byte report) -> 200 OK ({len(resp_block_exp.data):,} bytes)")
+
+    # 11. Test Pixel Block Exchange & Percentage Manipulation Swapping
+    print("\n--- Testing Pixel Block Exchange & Crop Slot Swap Suite ---")
+    resp_exchange = client.post(f"/api/pixel-exchange/{clock_flask_filename}", json={
+        "block_a": {"x": 10, "y": 10, "w": 16, "h": 16},
+        "block_b": {"x": 60, "y": 60, "w": 16, "h": 16},
+        "mode": "swap",
+        "percentage": 25.0,
+        "method": "noise",
+        "intensity": 60
+    })
+    assert resp_exchange.status_code == 200
+    exchange_json = resp_exchange.get_json()
+    assert exchange_json['status'] == 'success'
+    assert exchange_json['stats']['manipulated_pixels'] > 0
+    print(f"[OK] POST /api/pixel-exchange (Swap 16x16 with 25% noise) -> 200 OK | Altered={exchange_json['stats']['manipulated_pixels']} px | PSNR={exchange_json['stats']['psnr']} dB")
+
+    # 11b. Verify Excel export for pixel block exchange
+    resp_exch_exp = client.get(f"/export-manipulation-excel/{clock_flask_filename}?is_exchange=true&mode=swap&ax1=10&ay1=10&aw=16&ah=16&bx1=60&by1=60&bw=16&bh=16&percentage=25&method=noise")
+    assert resp_exch_exp.status_code == 200
+    print(f"[OK] GET /export-manipulation-excel (Pixel Exchange report) -> 200 OK ({len(resp_exch_exp.data):,} bytes)")
+
+    print("\n=== ALL ADVANCED PIXEL MANIPULATION, GRAYSCALE, CUSTOM BYTE & PIXEL BLOCK EXCHANGE TESTS PASSED WITH 0 ERRORS! ===")
 
 if __name__ == "__main__":
     run_tests()
+

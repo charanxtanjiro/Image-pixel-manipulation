@@ -6,6 +6,7 @@ from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
 import logging
 import math
 from pixel_watermark import PixelWatermark
+from robust_watermark import RobustWatermark
 
 app_logger = logging.getLogger(__name__)
 
@@ -25,6 +26,34 @@ class PixelManipulator:
 
     def __init__(self):
         self.watermark_tool = PixelWatermark()
+        self.robust_watermark = RobustWatermark()
+
+    def _evaluate_watermark_state(self, image_path, output_path):
+        """Evaluate both spatial LSB and robust DCT watermark survival after manipulation."""
+        watermark_survival = self.watermark_tool.measure_watermark_robustness(image_path, output_path)
+        lsb_text = self.watermark_tool.extract_lsb(output_path)
+        lsb_intact = bool(lsb_text and "Capstone" in lsb_text)
+
+        robust_res = self.robust_watermark.detect(output_path, "Capstone")
+        robust_intact = bool(robust_res.get("detected"))
+        robust_bit_accuracy = robust_res.get("robust_bit_accuracy", 0.0)
+
+        watermark_survival["robust_bit_accuracy"] = robust_bit_accuracy
+        watermark_survival["robust_detected"] = robust_intact
+        if robust_intact and not lsb_intact:
+            watermark_survival["status"] = (
+                f"Robust DCT watermark intact ({robust_bit_accuracy:.1f}% bit accuracy); LSB degraded"
+            )
+
+        if lsb_intact:
+            extracted_text = lsb_text
+        elif robust_intact:
+            extracted_text = robust_res.get("extracted_text", "Capstone")
+        else:
+            extracted_text = lsb_text or "None detected"
+
+        watermark_intact = lsb_intact or robust_intact
+        return watermark_survival, extracted_text, watermark_intact, robust_bit_accuracy
 
     @classmethod
     def _get_fill(cls, color_hex):
@@ -87,6 +116,37 @@ class PixelManipulator:
         except Exception as e:
             app_logger.warning(f"Failed to parse ROI {roi}: {e}")
             return None
+
+    def get_pixel_at(self, image_path, x, y):
+        """Retrieve RGB/Grayscale byte values and bit representation for coordinate (x, y)"""
+        try:
+            img_bgr = cv2.imread(image_path)
+            if img_bgr is None:
+                return {'success': False, 'error': f"Could not load image at {image_path}"}
+            h, w, _ = img_bgr.shape
+            x = max(0, min(w - 1, int(x)))
+            y = max(0, min(h - 1, int(y)))
+            b, g, r = [int(v) for v in img_bgr[y, x]]
+            hex_val = f"#{r:02x}{g:02x}{b:02x}"
+            return {
+                'success': True,
+                'pixel': {
+                    'x': x,
+                    'y': y,
+                    'r': r,
+                    'g': g,
+                    'b': b,
+                    'hex': hex_val,
+                    'r_bin': f"{r:08b}",
+                    'g_bin': f"{g:08b}",
+                    'b_bin': f"{b:08b}",
+                    'width': w,
+                    'height': h
+                }
+            }
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
 
     # =========================================================================
     # GRAYSCALE MANIPULATION ENGINE
@@ -333,8 +393,9 @@ class PixelManipulator:
             psnr_val = 100.0 if mse_val == 0 else float(20 * math.log10(255.0 / math.sqrt(mse_val)))
 
             # Watermark check
-            watermark_survival = self.watermark_tool.measure_watermark_robustness(image_path, output_path)
-            extracted_text = self.watermark_tool.extract_lsb(output_path)
+            watermark_survival, extracted_text, watermark_intact, robust_bit_accuracy = self._evaluate_watermark_state(
+                image_path, output_path
+            )
 
             # Grayscale Distribution Histogram (256 bins)
             orig_hist, _ = np.histogram(gray_orig, bins=256, range=(0, 256))
@@ -454,7 +515,8 @@ class PixelManipulator:
                 },
                 'watermark_survival': watermark_survival,
                 'extracted_text': extracted_text or "None detected",
-                'watermark_intact': bool(extracted_text and "Capstone" in extracted_text),
+                'watermark_intact': watermark_intact,
+                'robust_bit_accuracy': robust_bit_accuracy,
                 'manipulated_filename': os.path.basename(output_path),
                 'heatmap_filename': os.path.basename(heatmap_path),
                 'display_grid': display_grid,
@@ -553,7 +615,13 @@ class PixelManipulator:
             method = str(method).lower()
 
             if method in ['gray_noise', 'noise']:
-                jitter = np.random.randint(-intensity, intensity + 1, size=(height, width)).astype(np.float32)
+                signs = np.random.choice([-1.0, 1.0], size=(height, width)).astype(np.float32)
+                mags = np.random.randint(1, max(2, intensity + 1), size=(height, width)).astype(np.float32)
+                jitter = signs * mags
+                near_top = (gray_orig >= 255 - mags) & (jitter > 0)
+                jitter[near_top] = -mags[near_top]
+                near_bottom = (gray_orig <= mags) & (jitter < 0)
+                jitter[near_bottom] = mags[near_bottom]
                 gray_manip[chosen_mask_2d] = np.clip(gray_manip[chosen_mask_2d] + jitter[chosen_mask_2d], 0, 255)
 
             elif method in ['lsb_corrupt', 'lsb']:
@@ -565,6 +633,8 @@ class PixelManipulator:
 
             elif method in ['salt_pepper', 'salt_and_pepper']:
                 salt_or_pepper = np.random.choice([0.0, 255.0], size=(height, width))
+                match_orig = (salt_or_pepper == gray_orig)
+                salt_or_pepper[match_orig] = 255.0 - salt_or_pepper[match_orig]
                 gray_manip[chosen_mask_2d] = salt_or_pepper[chosen_mask_2d]
 
             elif method in ['gray_shift', 'shift', 'offset']:
@@ -658,8 +728,9 @@ class PixelManipulator:
             psnr_val = 100.0 if mse_val == 0 else float(20 * math.log10(255.0 / math.sqrt(mse_val)))
 
             # Watermark check
-            watermark_survival = self.watermark_tool.measure_watermark_robustness(image_path, output_path)
-            extracted_text = self.watermark_tool.extract_lsb(output_path)
+            watermark_survival, extracted_text, watermark_intact, robust_bit_accuracy = self._evaluate_watermark_state(
+                image_path, output_path
+            )
 
             # Grayscale Distribution Histogram (256 bins)
             orig_hist, _ = np.histogram(gray_orig, bins=256, range=(0, 256))
@@ -765,6 +836,7 @@ class PixelManipulator:
                 'manipulated_count': manip_count,
                 'actual_percentage': actual_pct,
                 'roi_actual_percentage': roi_actual_pct,
+                'percentage': percentage,
                 'requested_percentage': percentage,
                 'roi': parsed_roi,
                 'gray_method': gray_method,
@@ -781,7 +853,8 @@ class PixelManipulator:
                 },
                 'watermark_survival': watermark_survival,
                 'extracted_text': extracted_text or "None detected",
-                'watermark_intact': bool(extracted_text and "Capstone" in extracted_text),
+                'watermark_intact': watermark_intact,
+                'robust_bit_accuracy': robust_bit_accuracy,
                 'manipulated_filename': os.path.basename(output_path),
                 'heatmap_filename': os.path.basename(heatmap_path),
                 'display_grid': display_grid,
@@ -846,6 +919,7 @@ class PixelManipulator:
                         'entropy_orig': tier_stat.get('stats', {}).get('entropy_orig'),
                         'entropy_manip': tier_stat.get('stats', {}).get('entropy_manip'),
                         'watermark_survival': tier_stat.get('watermark_survival'),
+                        'watermark_status': tier_stat.get('watermark_survival', {}).get('status', 'Intact' if tier_stat.get('watermark_intact') else 'Corrupted') if isinstance(tier_stat.get('watermark_survival'), dict) else ('Intact' if tier_stat.get('watermark_intact') else 'Corrupted'),
                         'extracted_text': tier_stat.get('extracted_text'),
                         'watermark_intact': tier_stat.get('watermark_intact'),
                         'manipulated_filename': tier_stat.get('manipulated_filename'),
@@ -1118,19 +1192,84 @@ class PixelManipulator:
 
             manip_rgb = img_rgb_orig.copy().astype(np.float32)
 
-            if operation == 'set_value':
-                hex_color = op_params.get('hex_color')
-                if hex_color and isinstance(hex_color, str) and len(hex_color.replace('#', '')) == 6:
-                    hc = hex_color.replace('#', '')
-                    r_val = int(hc[0:2], 16)
-                    g_val = int(hc[2:4], 16)
-                    b_val = int(hc[4:6], 16)
-                    manip_rgb[target_mask] = [r_val, g_val, b_val]
+            # Check if multi-block array is provided
+            blocks_list = op_params.get('blocks')
+            if blocks_list and isinstance(blocks_list, list) and len(blocks_list) > 0:
+                for blk in blocks_list:
+                    bx1 = max(0, min(width - 1, int(blk.get('x', blk.get('x1', 0)))))
+                    by1 = max(0, min(height - 1, int(blk.get('y', blk.get('y1', 0)))))
+                    bw = max(1, int(blk.get('w', blk.get('width', 1))))
+                    bh = max(1, int(blk.get('h', blk.get('height', 1))))
+                    bx2 = max(bx1 + 1, min(width, bx1 + bw))
+                    by2 = max(by1 + 1, min(height, by1 + bh))
+
+                    # Parse color or individual RGB bytes
+                    blk_hex = blk.get('hex', blk.get('color', blk.get('hex_color')))
+                    if blk_hex and isinstance(blk_hex, str) and len(blk_hex.replace('#', '')) == 6:
+                        hc = blk_hex.replace('#', '')
+                        br = int(hc[0:2], 16)
+                        bg = int(hc[2:4], 16)
+                        bb = int(hc[4:6], 16)
+                    else:
+                        br = max(0, min(255, int(blk.get('r', blk.get('r_val', 255)))))
+                        bg = max(0, min(255, int(blk.get('g', blk.get('g_val', 255)))))
+                        bb = max(0, min(255, int(blk.get('b', blk.get('b_val', 255)))))
+
+                    # Apply operation to targeted block
+                    target_mask[by1:by2, bx1:bx2] = True
+                    blk_op = blk.get('operation', operation)
+                    if blk_op == 'invert':
+                        for ch_idx in target_channels:
+                            manip_rgb[by1:by2, bx1:bx2, ch_idx] = 255.0 - manip_rgb[by1:by2, bx1:bx2, ch_idx]
+                    elif blk_op == 'offset':
+                        delta = int(blk.get('delta', op_params.get('delta', 30)))
+                        for ch_idx in target_channels:
+                            manip_rgb[by1:by2, bx1:bx2, ch_idx] = np.clip(manip_rgb[by1:by2, bx1:bx2, ch_idx].astype(np.int16) + delta, 0, 255)
+                    elif blk_op == 'bitwise_xor':
+                        mask = int(blk.get('mask', op_params.get('mask', 1)))
+                        sub_int = manip_rgb[by1:by2, bx1:bx2].astype(np.uint8)
+                        for ch_idx in target_channels:
+                            sub_int[:, :, ch_idx] ^= mask
+                        manip_rgb[by1:by2, bx1:bx2] = sub_int.astype(np.float32)
+                    elif blk_op == 'bitwise_and':
+                        mask = int(blk.get('mask', op_params.get('mask', 254)))
+                        sub_int = manip_rgb[by1:by2, bx1:bx2].astype(np.uint8)
+                        for ch_idx in target_channels:
+                            sub_int[:, :, ch_idx] &= mask
+                        manip_rgb[by1:by2, bx1:bx2] = sub_int.astype(np.float32)
+                    elif blk_op == 'random_range':
+                        min_v = max(0, min(255, int(blk.get('min_val', op_params.get('min_val', 0)))))
+                        max_v = max(min_v, min(255, int(blk.get('max_val', op_params.get('max_val', 255)))))
+                        for ch_idx in target_channels:
+                            manip_rgb[by1:by2, bx1:bx2, ch_idx] = np.random.randint(min_v, max_v + 1, size=(by2 - by1, bx2 - bx1)).astype(np.float32)
+                    else:
+                        for ch_idx, val in zip([0, 1, 2], [br, bg, bb]):
+                            if ch_idx in target_channels:
+                                manip_rgb[by1:by2, bx1:bx2, ch_idx] = val
+
+            elif operation in ['set_value', 'set_rgb', 'paint_block']:
+                if 'r_val' in op_params and 'g_val' in op_params and 'b_val' in op_params:
+                    r_val = max(0, min(255, int(op_params['r_val'])))
+                    g_val = max(0, min(255, int(op_params['g_val'])))
+                    b_val = max(0, min(255, int(op_params['b_val'])))
+                    for ch_idx, val in zip([0, 1, 2], [r_val, g_val, b_val]):
+                        if ch_idx in target_channels:
+                            manip_rgb[target_mask, ch_idx] = val
                 else:
-                    byte_val = int(op_params.get('value', 255))
-                    byte_val = max(0, min(255, byte_val))
-                    for ch in target_channels:
-                        manip_rgb[target_mask, ch] = byte_val
+                    hex_color = op_params.get('hex_color')
+                    if hex_color and isinstance(hex_color, str) and len(hex_color.replace('#', '')) == 6:
+                        hc = hex_color.replace('#', '')
+                        r_val = int(hc[0:2], 16)
+                        g_val = int(hc[2:4], 16)
+                        b_val = int(hc[4:6], 16)
+                        for ch_idx, val in zip([0, 1, 2], [r_val, g_val, b_val]):
+                            if ch_idx in target_channels:
+                                manip_rgb[target_mask, ch_idx] = val
+                    else:
+                        byte_val = int(op_params.get('value', 255))
+                        byte_val = max(0, min(255, byte_val))
+                        for ch in target_channels:
+                            manip_rgb[target_mask, ch] = byte_val
 
             elif operation == 'offset':
                 delta = int(op_params.get('delta', 30))
@@ -1233,7 +1372,18 @@ class PixelManipulator:
         heatmap_bgr = cv2.addWeighted(orig_gray_3ch, 0.35, diff_visual, 0.65, 0)
         
         if roi:
-            cv2.rectangle(heatmap_bgr, (roi['x1'], roi['y1']), (roi['x2'], roi['y2']), (255, 255, 0), 1)
+            rx1 = int(roi.get('x1', roi.get('x', 0)))
+            ry1 = int(roi.get('y1', roi.get('y', 0)))
+            rx2 = int(roi.get('x2', rx1 + roi.get('w', roi.get('width', 0))))
+            ry2 = int(roi.get('y2', ry1 + roi.get('h', roi.get('height', 0))))
+            cv2.rectangle(heatmap_bgr, (rx1, ry1), (rx2, ry2), (255, 255, 0), 1)
+        if custom_details and isinstance(custom_details.get('op_params'), dict) and 'blocks' in custom_details['op_params']:
+            for blk in custom_details['op_params']['blocks']:
+                bx1 = int(blk.get('x', blk.get('x1', 0)))
+                by1 = int(blk.get('y', blk.get('y1', 0)))
+                bw = int(blk.get('w', blk.get('width', 1)))
+                bh = int(blk.get('h', blk.get('height', 1)))
+                cv2.rectangle(heatmap_bgr, (bx1, by1), (bx1 + bw, by1 + bh), (0, 255, 255), 1)
 
         cv2.imwrite(heatmap_path, heatmap_bgr)
 
@@ -1244,8 +1394,9 @@ class PixelManipulator:
         mae_val = float(np.mean(diff_abs))
         psnr_val = 100.0 if mse_val == 0 else float(20 * math.log10(255.0 / math.sqrt(mse_val)))
 
-        watermark_survival = self.watermark_tool.measure_watermark_robustness(image_path, output_path)
-        extracted_text = self.watermark_tool.extract_lsb(output_path)
+        watermark_survival, extracted_text, watermark_intact, robust_bit_accuracy = self._evaluate_watermark_state(
+            image_path, output_path
+        )
 
         # Channel Statistics
         channel_stats = {}
@@ -1290,10 +1441,12 @@ class PixelManipulator:
                     'orig_g': o_g,
                     'orig_b': o_b,
                     'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                    'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
                     'manip_r': m_r,
                     'manip_g': m_g,
                     'manip_b': m_b,
                     'manip_hex': f"{m_r:02x}{m_g:02x}{m_b:02x}",
+                    'manip_bin': f"R:{m_r:08b} G:{m_g:08b} B:{m_b:08b}",
                     'diff_r': m_r - o_r,
                     'diff_g': m_g - o_g,
                     'diff_b': m_b - o_b,
@@ -1326,10 +1479,12 @@ class PixelManipulator:
                     'orig_g': o_g,
                     'orig_b': o_b,
                     'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                    'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
                     'manip_r': m_r,
                     'manip_g': m_g,
                     'manip_b': m_b,
                     'manip_hex': f"{m_r:02x}{m_g:02x}{m_b:02x}",
+                    'manip_bin': f"R:{m_r:08b} G:{m_g:08b} B:{m_b:08b}",
                     'diff_r': m_r - o_r,
                     'diff_g': m_g - o_g,
                     'diff_b': m_b - o_b,
@@ -1350,10 +1505,12 @@ class PixelManipulator:
                     'orig_g': o_g,
                     'orig_b': o_b,
                     'orig_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                    'orig_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
                     'manip_r': o_r,
                     'manip_g': o_g,
                     'manip_b': o_b,
                     'manip_hex': f"{o_r:02x}{o_g:02x}{o_b:02x}",
+                    'manip_bin': f"R:{o_r:08b} G:{o_g:08b} B:{o_b:08b}",
                     'diff_r': 0,
                     'diff_g': 0,
                     'diff_b': 0,
@@ -1362,7 +1519,11 @@ class PixelManipulator:
 
         actual_pct = round((num_manipulated / total_pixels) * 100.0, 2)
         if roi:
-            roi_area = roi['w'] * roi['h']
+            rx1 = int(roi.get('x1', roi.get('x', 0)))
+            ry1 = int(roi.get('y1', roi.get('y', 0)))
+            rx2 = int(roi.get('x2', rx1 + roi.get('w', roi.get('width', 1))))
+            ry2 = int(roi.get('y2', ry1 + roi.get('h', roi.get('height', 1))))
+            roi_area = max(1, (rx2 - rx1) * (ry2 - ry1))
             roi_actual_pct = round((num_manipulated / roi_area) * 100.0, 2)
         else:
             roi_actual_pct = actual_pct
@@ -1386,7 +1547,8 @@ class PixelManipulator:
             'channel_stats': channel_stats,
             'watermark_survival': watermark_survival,
             'extracted_text': extracted_text or "None detected",
-            'watermark_intact': bool(extracted_text and "Capstone" in extracted_text),
+            'watermark_intact': watermark_intact,
+            'robust_bit_accuracy': robust_bit_accuracy,
             'manipulated_filename': os.path.basename(output_path),
             'heatmap_filename': os.path.basename(heatmap_path),
             'display_grid': display_grid,
@@ -1397,12 +1559,191 @@ class PixelManipulator:
             'custom_details': custom_details
         }
 
+    def get_pixel_at(self, image_path, x, y):
+        """Retrieve RGB byte values and metadata for a specific coordinate (x, y)."""
+        try:
+            img_bgr = cv2.imread(image_path)
+            if img_bgr is None:
+                return {'success': False, 'error': 'Image not found'}
+            h, w, _ = img_bgr.shape
+            x = max(0, min(w - 1, int(x)))
+            y = max(0, min(h - 1, int(y)))
+            b, g, r = int(img_bgr[y, x, 0]), int(img_bgr[y, x, 1]), int(img_bgr[y, x, 2])
+            hex_code = f"#{r:02x}{g:02x}{b:02x}"
+            pixel_info = {
+                'x': x,
+                'y': y,
+                'width': w,
+                'height': h,
+                'r': r,
+                'g': g,
+                'b': b,
+                'hex': hex_code,
+                'r_bin': f"{r:08b}",
+                'g_bin': f"{g:08b}",
+                'b_bin': f"{b:08b}",
+                'gray': int(round(0.299 * r + 0.587 * g + 0.114 * b))
+            }
+            return {
+                'success': True,
+                **pixel_info,
+                'pixel': pixel_info
+            }
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
+
+    def exchange_pixel_blocks(self, image_path, output_path, block_a=None, block_b=None, exchanges=None, mode='swap', percentage=None, method='noise', intensity=50):
+        """
+        Exchange (swap) or percentage-manipulate and swap pixel blocks between cropped regions.
+        Supports single pair (block_a, block_b) or multiple pairs via 'exchanges'.
+        Modes:
+          - 'swap': Swap pixels between block_a and block_b.
+          - 'percentage_exchange': Apply percentage manipulation to block_a and swap with block_b.
+          - 'copy': Copy block_a into block_b.
+        """
+        try:
+            img_bgr = cv2.imread(image_path)
+            if img_bgr is None:
+                raise ValueError(f"Unable to read image at {image_path}")
+
+            img_rgb_orig = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+            height, width, _ = img_rgb_orig.shape
+            total_pixels = height * width
+
+            pairs = []
+            if exchanges and isinstance(exchanges, list) and len(exchanges) > 0:
+                pairs = exchanges
+            elif block_a and block_b:
+                pairs = [{'block_a': block_a, 'block_b': block_b, 'mode': mode}]
+            elif block_a:
+                pairs = [{'block_a': block_a, 'block_b': None, 'mode': 'manipulate_only'}]
+
+            manip_rgb = img_rgb_orig.copy().astype(np.float32)
+
+            for pair in pairs:
+                ba = pair.get('block_a') or {}
+                bb = pair.get('block_b') or {}
+                p_mode = pair.get('mode', mode)
+
+                ax1 = max(0, min(width - 1, int(ba.get('x', ba.get('x1', 0)))))
+                ay1 = max(0, min(height - 1, int(ba.get('y', ba.get('y1', 0)))))
+                aw = max(1, int(ba.get('w', ba.get('width', 8))))
+                ah = max(1, int(ba.get('h', ba.get('height', 8))))
+                ax2 = min(width, ax1 + aw)
+                ay2 = min(height, ay1 + ah)
+                actual_aw = ax2 - ax1
+                actual_ah = ay2 - ay1
+
+                # If percentage manipulation is requested on block_a
+                if percentage is not None and float(percentage) > 0:
+                    sub_crop = manip_rgb[ay1:ay2, ax1:ax2].copy()
+                    sub_h, sub_w, _ = sub_crop.shape
+                    sub_total = sub_h * sub_w
+                    num_sub_manip = max(1, int(round((float(percentage) / 100.0) * sub_total)))
+                    sub_indices = np.random.choice(sub_total, size=num_sub_manip, replace=False)
+                    flat_sub = sub_crop.reshape(-1, 3)
+
+                    if method == 'noise':
+                        noise = np.random.randint(-intensity, intensity + 1, size=(num_sub_manip, 3))
+                        flat_sub[sub_indices] = np.clip(flat_sub[sub_indices] + noise, 0, 255)
+                    elif method == 'invert':
+                        flat_sub[sub_indices] = 255.0 - flat_sub[sub_indices]
+                    elif method == 'lsb_corrupt':
+                        flat_int = flat_sub.astype(np.uint8)
+                        flat_int[sub_indices, :] = flat_int[sub_indices, :] ^ 1
+                        flat_sub[sub_indices] = flat_int[sub_indices, :].astype(np.float32)
+                    elif method == 'salt_pepper':
+                        val = np.random.choice([0, 255], size=(num_sub_manip, 3))
+                        flat_sub[sub_indices] = val.astype(np.float32)
+                    elif method == 'channel_shift':
+                        flat_sub[sub_indices, 0] = np.clip(flat_sub[sub_indices, 0] + intensity, 0, 255)
+                    elif method == 'brightness':
+                        flat_sub[sub_indices] = np.clip(flat_sub[sub_indices] + intensity, 0, 255)
+                    else:
+                        noise = np.random.randint(-intensity, intensity + 1, size=(num_sub_manip, 3))
+                        flat_sub[sub_indices] = np.clip(flat_sub[sub_indices] + noise, 0, 255)
+
+                    manip_rgb[ay1:ay2, ax1:ax2] = flat_sub.reshape(sub_h, sub_w, 3)
+
+                if bb and p_mode in ['swap', 'exchange', 'percentage_exchange', 'copy']:
+                    bx1 = max(0, min(width - 1, int(bb.get('x', bb.get('x1', 0)))))
+                    by1 = max(0, min(height - 1, int(bb.get('y', bb.get('y1', 0)))))
+                    bw = max(1, int(bb.get('w', bb.get('width', actual_aw))))
+                    bh = max(1, int(bb.get('h', bb.get('height', actual_ah))))
+
+                    use_w = min(actual_aw, min(width - bx1, bw))
+                    use_h = min(actual_ah, min(height - by1, bh))
+
+                    patch_a = manip_rgb[ay1:ay1 + use_h, ax1:ax1 + use_w].copy()
+                    patch_b = manip_rgb[by1:by1 + use_h, bx1:bx1 + use_w].copy()
+
+                    if p_mode in ['swap', 'exchange', 'percentage_exchange']:
+                        manip_rgb[ay1:ay1 + use_h, ax1:ax1 + use_w] = patch_b
+                        manip_rgb[by1:by1 + use_h, bx1:bx1 + use_w] = patch_a
+                    elif p_mode == 'copy':
+                        manip_rgb[by1:by1 + use_h, bx1:bx1 + use_w] = patch_a
+
+            manip_rgb_uint8 = np.clip(manip_rgb, 0, 255).astype(np.uint8)
+            actual_diff_mask = np.any(manip_rgb_uint8 != img_rgb_orig, axis=2)
+            actual_manip_count = int(np.sum(actual_diff_mask))
+            actual_pct = round((actual_manip_count / total_pixels) * 100.0, 2)
+
+            method_desc = f"block_exchange_{mode}"
+            if percentage is not None and float(percentage) > 0:
+                method_desc += f"_{percentage}pct_{method}"
+
+            roi_norm = None
+            if block_a:
+                rax1 = int(block_a.get('x', block_a.get('x1', 0)))
+                ray1 = int(block_a.get('y', block_a.get('y1', 0)))
+                raw = int(block_a.get('w', block_a.get('width', 16)))
+                rah = int(block_a.get('h', block_a.get('height', 16)))
+                roi_norm = {
+                    'x1': rax1,
+                    'y1': ray1,
+                    'x2': min(width, rax1 + raw),
+                    'y2': min(height, ray1 + rah),
+                    'w': raw,
+                    'h': rah
+                }
+
+            return self._build_stats_payload(
+                img_rgb_orig=img_rgb_orig,
+                manip_rgb_uint8=manip_rgb_uint8,
+                chosen_mask_2d=actual_diff_mask,
+                image_path=image_path,
+                output_path=output_path,
+                method=method_desc,
+                intensity=intensity,
+                requested_percentage=actual_pct,
+                num_manipulated=actual_manip_count,
+                roi=roi_norm,
+                custom_details={
+                    'operation': 'pixel_block_exchange',
+                    'mode': mode,
+                    'percentage': percentage,
+                    'manip_method': method,
+                    'block_a': block_a,
+                    'block_b': block_b,
+                    'pairs_count': len(pairs)
+                }
+            )
+
+        except Exception as e:
+            app_logger.error(f"Error in pixel block exchange: {e}", exc_info=True)
+            return {'success': False, 'error': str(e)}
+
     def export_manipulation_excel(self, image_path, manipulated_path, excel_path, stats_payload):
         """
         Export a styled Excel spreadsheet containing RGB or Grayscale values
         before and after manipulation with full statistical summary.
         """
         try:
+            if not stats_payload or not stats_payload.get('success'):
+                return {
+                    'success': False,
+                    'error': (stats_payload or {}).get('error', 'Invalid manipulation statistics payload')
+                }
             app_logger.info(f"Generating Excel manipulation report: {excel_path}")
             wb = openpyxl.Workbook()
 
@@ -1424,7 +1765,16 @@ class PixelManipulator:
             ws_summary['A1'].font = title_font
 
             roi_data = stats_payload.get('roi')
-            roi_str = f"X: {roi_data['x1']}..{roi_data['x2']}, Y: {roi_data['y1']}..{roi_data['y2']} ({roi_data['w']}x{roi_data['h']} px)" if roi_data else "Full Image"
+            if roi_data and isinstance(roi_data, dict):
+                rx1 = roi_data.get('x1', roi_data.get('x', 0))
+                ry1 = roi_data.get('y1', roi_data.get('y', 0))
+                rx2 = roi_data.get('x2', rx1 + roi_data.get('w', roi_data.get('width', 0)))
+                ry2 = roi_data.get('y2', ry1 + roi_data.get('h', roi_data.get('height', 0)))
+                rw = roi_data.get('w', roi_data.get('width', rx2 - rx1))
+                rh = roi_data.get('h', roi_data.get('height', ry2 - ry1))
+                roi_str = f"X: {rx1}..{rx2}, Y: {ry1}..{ry2} ({rw}x{rh} px)"
+            else:
+                roi_str = "Full Image"
 
             general_info = [
                 ("Source Image", os.path.basename(image_path)),

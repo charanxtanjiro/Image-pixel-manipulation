@@ -209,10 +209,292 @@
             box-shadow: 0 4px 14px var(--primary-glow);
         }
 
+        .section-tab-btn.active.block-active {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 14px rgba(236, 72, 153, 0.45);
+        }
+
         .section-tab-btn.active.gray-active {
             background: linear-gradient(135deg, #0284c7, #38bdf8);
             color: #0f172a;
             box-shadow: 0 4px 14px var(--gray-glow);
+        }
+
+        .section-tab-btn.active.exchange-active {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+        }
+
+        /* CROP SLOT SELECTOR STYLES */
+        .crop-slot-modes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .crop-slot-btn {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            padding: 7px 5px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .crop-slot-btn:hover {
+            border-color: #38bdf8;
+            color: white;
+        }
+
+        .crop-slot-btn.active {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #0f172a;
+            border-color: #38bdf8;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+        }
+
+        .crop-block-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .crop-block-chip {
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .crop-block-chip:hover {
+            border-color: #a855f7;
+            color: white;
+        }
+
+        .crop-block-chip.active {
+            background: #a855f7;
+            color: white;
+            border-color: #c084fc;
+        }
+
+        /* PERCENTAGE TIER MATRIX SELECTOR */
+        .pct-tier-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .pct-tier-pill {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            padding: 6px 4px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s;
+            user-select: none;
+        }
+
+        .pct-tier-pill:hover {
+            border-color: #60a5fa;
+            color: white;
+        }
+
+        .pct-tier-pill.selected {
+            background: rgba(96, 165, 250, 0.25);
+            border-color: #60a5fa;
+            color: #93c5fd;
+        }
+
+        /* DUAL SLOT PILLS */
+        .slot-selector-card {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border: 1px solid #334155;
+            transition: border-color 0.2s;
+        }
+
+        .slot-selector-card.active-slot-a {
+            border-color: #06b6d4;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+        }
+
+        .slot-selector-card.active-slot-b {
+            border-color: #84cc16;
+            box-shadow: 0 0 12px rgba(132, 204, 22, 0.2);
+        }
+
+        .slot-badge-cyan {
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            color: #22d3ee;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .slot-badge-lime {
+            background: rgba(132, 204, 22, 0.15);
+            border: 1px solid rgba(132, 204, 22, 0.4);
+            color: #a3e635;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* BLOCK STUDIO STYLES */
+        .swatches-palette-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .color-swatch-btn {
+            width: 100%;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: transform 0.15s, outline 0.15s;
+        }
+
+        .color-swatch-btn:hover {
+            transform: scale(1.15);
+            outline: 2px solid white;
+            z-index: 5;
+        }
+
+        .rgb-channel-card {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .rgb-channel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .byte-binary-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            background: rgba(0,0,0,0.4);
+            color: #94a3b8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        .canvas-workspace-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .canvas-scroll-viewport {
+            width: 100%;
+            max-height: 520px;
+            overflow: auto;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            user-select: none;
+        }
+
+        #blockStudioCanvas {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            border-radius: 6px;
+            cursor: crosshair;
+            image-rendering: pixelated;
+        }
+
+        .block-size-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .block-chip-btn {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .block-chip-btn:hover {
+            border-color: #ec4899;
+            color: white;
+        }
+
+        .block-chip-btn.active {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: white;
+            border-color: #ec4899;
+            box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+        }
+
+        .block-queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            margin-bottom: 6px;
         }
 
         /* MAIN GRID LAYOUT */
@@ -300,7 +582,7 @@
 
         .roi-coords-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
         }
 
@@ -308,6 +590,7 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
+            min-width: 0;
         }
 
         .roi-coord-box label {
@@ -315,22 +598,42 @@
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .roi-coord-input {
             background: #0f172a;
             border: 1px solid #334155;
             color: white;
-            padding: 6px 8px;
+            padding: 7px 8px;
             border-radius: 6px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 13px;
+            font-weight: 700;
             text-align: center;
             outline: none;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .roi-coord-input:focus {
-            border-color: var(--primary);
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        .custom-dim-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            margin-bottom: 10px;
         }
 
         /* CONTROLS */
@@ -1113,7 +1416,13 @@
         <!-- VIEW TABS -->
         <div class="section-tabs-bar">
             <button type="button" class="section-tab-btn active" id="tabBtnMatrix" onclick="switchViewTab('matrix')">
-                🚀 Multi-Percentage Matrix (5%, 10%, 25%, 75%, 100% Simultaneous)
+                🚀 Multi-Percentage Matrix (All Tiers Simultaneous)
+            </button>
+            <button type="button" class="section-tab-btn" id="tabBtnExchange" onclick="switchViewTab('exchange')">
+                🔄 Pixel Crop & Block Exchange Studio (Swap & % Manipulation)
+            </button>
+            <button type="button" class="section-tab-btn" id="tabBtnBlock" onclick="switchViewTab('block')">
+                🎨 Pixel Block Color & Byte Studio (0-255 Byte Modifier)
             </button>
             <button type="button" class="section-tab-btn" id="tabBtnSingle" onclick="switchViewTab('single')">
                 🔍 Deep Interactive Pixel Inspector & Single Tier
@@ -1127,40 +1436,103 @@
         <div class="dashboard-grid">
             <!-- LEFT COLUMN: CONTROLS -->
             <div class="left-controls">
-                <!-- 1. AREA / ROI SELECTION CARD -->
-                <div class="glass-card">
+                <!-- 1. AREA / ROI SELECTION CARD (DYNAMIC CROP SLOT SELECTOR) -->
+                <div class="glass-card" id="cropSlotCard">
                     <div class="card-header-styled">
-                        <h2>📐 1. Select Area of Image (ROI)</h2>
+                        <h2>✂️ 1. Crop Slot & Pixel Block Selection</h2>
                         <span id="roiStatusBadge" class="roi-status-pill">🌐 Entire Image</span>
                     </div>
 
-                    <div class="roi-presets-grid">
-                        <button type="button" class="roi-preset-btn active" onclick="selectRoiPreset('full')">🌐 Full</button>
-                        <button type="button" class="roi-preset-btn" onclick="selectRoiPreset('center')">🎯 Center</button>
-                        <button type="button" class="roi-preset-btn" onclick="selectRoiPreset('top')">⬆️ Top</button>
-                        <button type="button" class="roi-preset-btn" onclick="selectRoiPreset('bottom')">⬇️ Bottom</button>
-                        <button type="button" class="roi-preset-btn" onclick="selectRoiPreset('left')">⬅️ Left</button>
-                        <button type="button" class="roi-preset-btn" onclick="selectRoiPreset('right')">➡️ Right</button>
+                    <!-- Crop Slot Modes (Cropping, not full screen or left or right) -->
+                    <div style="margin-bottom: 6px;">
+                        <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Slot Selection by Cropping:</span>
+                    </div>
+                    <div class="crop-slot-modes">
+                        <button type="button" class="crop-slot-btn active" id="btnSlotFull" onclick="selectCropSlotMode('full')">🌐 Whole Image</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotCanvasCrop" onclick="toggleCanvasCropMode()">✂️ Interactive Crop Box</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotCenter" onclick="selectCropSlotMode('center')">🎯 Center Slot</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotSquare" onclick="selectCropSlotMode('square')">🔲 1:1 Square</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlot43" onclick="selectCropSlotMode('4_3')">📐 4:3 Slot</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlot169" onclick="selectCropSlotMode('16_9')">📏 16:9 Slot</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotTopHalf" onclick="selectCropSlotMode('top_half')">⬆️ Top Half</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotBottomHalf" onclick="selectCropSlotMode('bottom_half')">⬇️ Bottom Half</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotLeftHalf" onclick="selectCropSlotMode('left_half')">⬅️ Left Half</button>
+                        <button type="button" class="crop-slot-btn" id="btnSlotRightHalf" onclick="selectCropSlotMode('right_half')">➡️ Right Half</button>
                     </div>
 
-                    <div class="roi-coords-grid">
-                        <div class="roi-coord-box">
-                            <label>X1</label>
-                            <input type="number" id="roiX1" class="roi-coord-input" value="0" min="0" onchange="updateRoiFromInputs()">
+                    <!-- Fast Pixel Block Slots -->
+                    <div style="margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; font-weight: 700; color: #a855f7; text-transform: uppercase;">Pixel Block Dimension Slots:</span>
+                        <span id="labelCropBlock" style="font-size: 10px; color: #cbd5e1; font-family: 'JetBrains Mono', monospace;">Custom</span>
+                    </div>
+                    <div class="crop-block-chips">
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(1, 1, this)">1×1 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(2, 2, this)">2×2 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(4, 4, this)">4×4 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(8, 8, this)">8×8 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(16, 16, this)">16×16 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(32, 32, this)">32×32 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(64, 64, this)">64×64 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(128, 128, this)">128×128 px</button>
+                        <button type="button" class="crop-block-chip" onclick="setCropBlockSlot(256, 256, this)">256×256 px</button>
+                        <button type="button" class="crop-block-chip" id="chipCustomDim" onclick="focusCustomDimInputs()">✏️ Custom</button>
+                    </div>
+
+                    <!-- User Custom Dimension Row -->
+                    <div class="custom-dim-row">
+                        <span style="font-size: 11px; font-weight: 700; color: #a855f7; white-space: nowrap;">Custom Dimension:</span>
+                        <input type="number" id="customDimW" class="roi-coord-input" style="width: 60px; color: #38bdf8;" placeholder="W" min="1" value="128" oninput="applyUserCustomDimension()">
+                        <span style="color: #64748b; font-weight: 700;">×</span>
+                        <input type="number" id="customDimH" class="roi-coord-input" style="width: 60px; color: #38bdf8;" placeholder="H" min="1" value="128" oninput="applyUserCustomDimension()">
+                        <span style="font-size: 11px; color: #94a3b8;">px</span>
+                        <button type="button" class="btn btn-secondary" style="padding: 4px 8px; font-size: 10px; margin-left: auto; color: #a855f7; border-color: #7c3aed; white-space: nowrap;" onclick="applyUserCustomDimension()">
+                            Set Dimension
+                        </button>
+                    </div>
+
+                    <!-- Precise Coordinates & Dimensions (Spacious 2x2 Grid, completely unclipped) -->
+                    <div style="background: rgba(15,23,42,0.6); padding: 10px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px;">
+                        <div style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px; display: flex; justify-content: space-between;">
+                            <span>Origin & Dimensions (User Editable):</span>
+                            <span id="labelSlotPxTotal" style="color: #60a5fa; font-family: 'JetBrains Mono', monospace;">0 px</span>
                         </div>
-                        <div class="roi-coord-box">
-                            <label>Y1</label>
-                            <input type="number" id="roiY1" class="roi-coord-input" value="0" min="0" onchange="updateRoiFromInputs()">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                            <div class="roi-coord-box">
+                                <label>Origin X (px)</label>
+                                <input type="number" id="roiX1" class="roi-coord-input" value="0" min="0" oninput="updateRoiFromInputs()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Origin Y (px)</label>
+                                <input type="number" id="roiY1" class="roi-coord-input" value="0" min="0" oninput="updateRoiFromInputs()">
+                            </div>
                         </div>
-                        <div class="roi-coord-box">
-                            <label>X2</label>
-                            <input type="number" id="roiX2" class="roi-coord-input" value="0" min="0" onchange="updateRoiFromInputs()">
-                        </div>
-                        <div class="roi-coord-box">
-                            <label>Y2</label>
-                            <input type="number" id="roiY2" class="roi-coord-input" value="0" min="0" onchange="updateRoiFromInputs()">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div class="roi-coord-box">
+                                <label>Width W (px)</label>
+                                <input type="number" id="roiW" class="roi-coord-input" value="512" min="1" oninput="updateRoiFromDimInputs()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Height H (px)</label>
+                                <input type="number" id="roiH" class="roi-coord-input" value="512" min="1" oninput="updateRoiFromDimInputs()">
+                            </div>
                         </div>
                     </div>
+                    <input type="hidden" id="roiX2" value="0">
+                    <input type="hidden" id="roiY2" value="0">
+
+                    <div style="display: flex; gap: 6px; margin-top: 6px;">
+                        <button type="button" class="btn btn-secondary" style="flex: 1; padding: 6px; font-size: 11px; justify-content: center;" onclick="selectCropSlotMode('full')">
+                            ❌ Clear Crop (Whole Image)
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnToggleCropOverlay" style="flex: 1; padding: 6px; font-size: 11px; justify-content: center; color: #38bdf8;" onclick="toggleCanvasCropMode()">
+                            ✂️ Interactive Crop Box
+                        </button>
+                    </div>
+
+                    <!-- Direct Apply Slot Button -->
+                    <button type="button" class="btn btn-primary action-button-full" id="btnApplySlotAction" style="margin-top: 10px; justify-content: center; font-size: 12px; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #0f172a; font-weight: 800; border: none;" onclick="applySlotToActiveTab()">
+                        🚀 Apply Slot to Active Matrix / View
+                    </button>
                 </div>
 
                 <!-- 2. RGB MANIPULATION SETTINGS CARD (Active in Matrix / Single view) -->
@@ -1194,28 +1566,359 @@
 
                     <div class="control-group" id="singleTierPercentGroup">
                         <div class="control-label">
-                            <span>Single Percentage</span>
-                            <span id="labelPercentage" style="color: #60a5fa;">10%</span>
+                            <span>Percentage Manipulation (All Types)</span>
+                            <span id="labelPercentage" style="color: #60a5fa; font-weight: 800;">10%</span>
                         </div>
-                        <div class="preset-buttons">
-                            <button type="button" class="preset-btn" onclick="selectPreset(5)">5%</button>
-                            <button type="button" class="preset-btn active" onclick="selectPreset(10)">10%</button>
-                            <button type="button" class="preset-btn" onclick="selectPreset(25)">25%</button>
-                            <button type="button" class="preset-btn" onclick="selectPreset(50)">50%</button>
-                            <button type="button" class="preset-btn" onclick="selectPreset(75)">75%</button>
-                            <button type="button" class="preset-btn" onclick="selectPreset(100)">100%</button>
+                        <!-- Full Suite of All Percentage Types -->
+                        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px;">
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(1, this)">1%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(2, this)">2%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(5, this)">5%</button>
+                            <button type="button" class="preset-btn pct-quick-btn active" onclick="selectPreset(10, this)">10%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(15, this)">15%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(20, this)">20%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(25, this)">25%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(30, this)">30%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(40, this)">40%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(50, this)">50%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(60, this)">60%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(70, this)">70%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(75, this)">75%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(80, this)">80%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(85, this)">85%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(90, this)">90%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(95, this)">95%</button>
+                            <button type="button" class="preset-btn pct-quick-btn" onclick="selectPreset(100, this)">100%</button>
+                        </div>
+                        <!-- Individual Numerical Input (0.1% - 100.0%) -->
+                        <div style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 11px; font-weight: 700; color: #94a3b8;">Custom Numerical %</span>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <input type="number" id="customRgbPctInput" class="roi-coord-input" style="width: 75px; color: #60a5fa; font-weight: 800;" min="0.1" max="100.0" step="0.1" value="10.0" oninput="syncRgbPctFromInput(this.value)">
+                                <span style="font-size: 12px; font-weight: 700; color: #94a3b8;">%</span>
+                            </div>
                         </div>
                         <div class="slider-wrapper">
-                            <input type="range" id="percentageSlider" min="1" max="100" value="10" oninput="updatePercentageFromSlider(this.value)">
+                            <input type="range" id="percentageSlider" min="0.1" max="100.0" step="0.1" value="10" oninput="updatePercentageFromSlider(this.value)">
                             <div class="slider-value-box" id="sliderValueBox">10%</div>
                         </div>
                     </div>
 
                     <button type="button" class="btn btn-primary action-button-full" id="btnRunMulti" onclick="executeMultiPercentageMatrix()">
-                        <span id="btnMultiText">🚀 Run Simultaneous Matrix (5%, 10%, 25%, 75%, 100%)</span>
+                        <span id="btnMultiText">🚀 Run Simultaneous Matrix (Selected Tiers)</span>
                     </button>
                     <button type="button" class="btn btn-secondary action-button-full" id="btnRunSingle" onclick="executeSingleManipulation()" style="margin-top: 8px;">
                         <span id="btnSingleText">⚡ Apply Selected Single Percentage</span>
+                    </button>
+                </div>
+
+                <!-- 2C. PIXEL CROP & BLOCK EXCHANGE STUDIO CONTROLS (Active in Exchange Tab) -->
+                <div class="glass-card hidden" id="exchangeControlsCard">
+                    <div class="card-header-styled">
+                        <h2>🔄 Pixel Block Exchange Studio</h2>
+                        <span style="font-size: 11px; color: #10b981; font-weight: 800; background: rgba(16,185,129,0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(16,185,129,0.3);">Swap & % Manipulation</span>
+                    </div>
+
+                    <!-- STEP 1: PERCENTAGE MANIPULATION TYPE SELECTION -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>1. Percentage Manipulation Type</span>
+                            <span id="labelExchangePct" style="color: #10b981; font-weight: 800;">25%</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 8px;">
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(1, this)">1%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(5, this)">5%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(10, this)">10%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(15, this)">15%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(20, this)">20%</button>
+                            <button type="button" class="preset-btn exch-pct-btn active" onclick="selectExchangePct(25, this)">25%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(30, this)">30%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(40, this)">40%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(50, this)">50%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(75, this)">75%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(90, this)">90%</button>
+                            <button type="button" class="preset-btn exch-pct-btn" onclick="selectExchangePct(100, this)">100%</button>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                            <select id="exchangeMethodSelect" class="select-styled" style="flex: 1; font-size: 12px; padding: 6px 8px;">
+                                <option value="noise" selected>🔀 Random RGB Noise</option>
+                                <option value="invert">🌓 Color Inversion (255 - RGB)</option>
+                                <option value="lsb_corrupt">⚡ LSB Corrupt (Watermark Attack)</option>
+                                <option value="salt_pepper">🧂 Salt & Pepper (0 / 255)</option>
+                                <option value="channel_shift">🎨 Color Channel Shift</option>
+                                <option value="brightness">☀️ Brightness Shift</option>
+                            </select>
+                            <input type="number" id="exchangePctInput" class="roi-coord-input" style="width: 75px; color: #10b981; font-weight: 800;" min="0.1" max="100.0" step="0.1" value="25.0" oninput="syncExchangePctFromInput(this.value)">
+                        </div>
+                        <div class="slider-wrapper">
+                            <input type="range" id="exchangeIntensitySlider" min="1" max="255" value="50" oninput="document.getElementById('labelExchangeIntensity').textContent=this.value" style="accent-color: #10b981;">
+                            <div class="slider-value-box" id="labelExchangeIntensity" style="color: #10b981; border-color: #059669;">50</div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: SOURCE CROP SLOT (BLOCK A) -->
+                    <div class="slot-selector-card active-slot-a" id="slotACard">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span class="slot-badge-cyan">🟦 Source Crop Slot A</span>
+                            <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 10px; color: #22d3ee;" onclick="setActiveExchangePickMode('a')">
+                                ✂️ Pick Slot A on Canvas
+                            </button>
+                        </div>
+                        <div class="block-size-chips" style="margin-bottom: 6px;">
+                            <button type="button" class="block-chip-btn" onclick="setExchangeBlockSize(1, 1, 'a', this)">1×1</button>
+                            <button type="button" class="block-chip-btn" onclick="setExchangeBlockSize(4, 4, 'a', this)">4×4</button>
+                            <button type="button" class="block-chip-btn" onclick="setExchangeBlockSize(8, 8, 'a', this)">8×8</button>
+                            <button type="button" class="block-chip-btn active" onclick="setExchangeBlockSize(16, 16, 'a', this)">16×16</button>
+                            <button type="button" class="block-chip-btn" onclick="setExchangeBlockSize(32, 32, 'a', this)">32×32</button>
+                            <button type="button" class="block-chip-btn" onclick="setExchangeBlockSize(64, 64, 'a', this)">64×64</button>
+                        </div>
+                        <div class="roi-coords-grid">
+                            <div class="roi-coord-box">
+                                <label>Origin X</label>
+                                <input type="number" id="slotAX" class="roi-coord-input" value="10" min="0" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Origin Y</label>
+                                <input type="number" id="slotAY" class="roi-coord-input" value="10" min="0" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Width W</label>
+                                <input type="number" id="slotAW" class="roi-coord-input" value="16" min="1" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Height H</label>
+                                <input type="number" id="slotAH" class="roi-coord-input" value="16" min="1" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: DESTINATION TARGET SLOT (BLOCK B) -->
+                    <div class="slot-selector-card" id="slotBCard">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span class="slot-badge-lime">🟩 Target Pixel Block Slot B</span>
+                            <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 10px; color: #a3e635;" onclick="setActiveExchangePickMode('b')">
+                                🎯 Pick Slot B on Canvas
+                            </button>
+                        </div>
+                        <div class="roi-coords-grid">
+                            <div class="roi-coord-box">
+                                <label>Origin X</label>
+                                <input type="number" id="slotBX" class="roi-coord-input" value="60" min="0" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Origin Y</label>
+                                <input type="number" id="slotBY" class="roi-coord-input" value="60" min="0" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Width W</label>
+                                <input type="number" id="slotBW" class="roi-coord-input" value="16" min="1" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Height H</label>
+                                <input type="number" id="slotBH" class="roi-coord-input" value="16" min="1" oninput="updateExchangeCanvasOverlay()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: OPERATION MODE -->
+                    <div class="control-group">
+                        <div class="control-label"><span>Exchange Mode</span></div>
+                        <select id="exchangeOpMode" class="select-styled">
+                            <option value="swap" selected>🔄 Mutual Pixel Block Swap (Block A ⇄ Block B)</option>
+                            <option value="percentage_exchange">⚡ % Manipulate Slot A & Swap with Slot B</option>
+                            <option value="copy">📋 Copy & Stamp (Block A ➔ Block B)</option>
+                        </select>
+                    </div>
+
+                    <!-- STAGED PAIRS QUEUE -->
+                    <div id="stagedExchangeContainer" style="margin-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Staged Exchanges (<span id="stagedExchangeCount">0</span>)</span>
+                            <button type="button" style="background:transparent; border:none; color:#ef4444; font-size:11px; cursor:pointer;" onclick="clearStagedExchanges()">Clear All</button>
+                        </div>
+                        <div id="stagedExchangeList" style="max-height: 100px; overflow-y: auto;"></div>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                        <button type="button" class="btn btn-secondary" style="flex: 1; justify-content: center; font-size: 12px;" onclick="stageCurrentExchangePair()">
+                            ➕ Stage Pair
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="justify-content: center; font-size: 12px; color: #38bdf8;" onclick="downloadExchangeExcelReport()">
+                            📊 Export Excel
+                        </button>
+                    </div>
+
+                    <button type="button" class="btn btn-primary action-button-full" id="btnExecuteExchange" onclick="executePixelExchange()" style="background: linear-gradient(135deg, #10b981, #06b6d4); color: #0f172a; font-weight: 800; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);">
+                        <span id="btnExecuteExchangeText">🔄 Execute Pixel Block Exchange / Swap</span>
+                    </button>
+                </div>
+
+                <!-- 2B. PIXEL BLOCK COLOR & BYTE STUDIO CONTROLS (Active in Block tab) -->
+                <div class="glass-card hidden" id="blockControlsCard">
+                    <div class="card-header-styled">
+                        <h2>🎨 Pixel Block & Byte Studio</h2>
+                        <span style="font-size: 11px; color: #ec4899; font-weight: 800; background: rgba(236,72,153,0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(236,72,153,0.3);">0-255 Byte Modifier</span>
+                    </div>
+
+                    <!-- STEP 1: BLOCK SIZE & COORDINATES -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Block Size Dimension</span>
+                            <span id="labelBlockSize" style="color: #ec4899; font-weight: 700;">8 × 8 Pixels</span>
+                        </div>
+                        <div class="block-size-chips">
+                            <button type="button" class="block-chip-btn" onclick="setBlockSize(1, 1, this)">1×1 (Pixel)</button>
+                            <button type="button" class="block-chip-btn" onclick="setBlockSize(2, 2, this)">2×2</button>
+                            <button type="button" class="block-chip-btn" onclick="setBlockSize(4, 4, this)">4×4</button>
+                            <button type="button" class="block-chip-btn active" onclick="setBlockSize(8, 8, this)">8×8</button>
+                            <button type="button" class="block-chip-btn" onclick="setBlockSize(16, 16, this)">16×16</button>
+                            <button type="button" class="block-chip-btn" onclick="setBlockSize(32, 32, this)">32×32</button>
+                            <button type="button" class="block-chip-btn" onclick="setBlockSize(64, 64, this)">64×64</button>
+                        </div>
+                        <div class="roi-coords-grid" style="margin-top: 6px;">
+                            <div class="roi-coord-box">
+                                <label>Origin X</label>
+                                <input type="number" id="blockX" class="roi-coord-input" value="0" min="0" oninput="updateBlockCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Origin Y</label>
+                                <input type="number" id="blockY" class="roi-coord-input" value="0" min="0" oninput="updateBlockCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Width W</label>
+                                <input type="number" id="blockW" class="roi-coord-input" value="8" min="1" oninput="updateBlockCanvasOverlay()">
+                            </div>
+                            <div class="roi-coord-box">
+                                <label>Height H</label>
+                                <input type="number" id="blockH" class="roi-coord-input" value="8" min="1" oninput="updateBlockCanvasOverlay()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: CURRENT INSPECTED PIXEL BYTE VALUE -->
+                    <div style="background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Current Inspected Pixel Byte</span>
+                            <span id="currentPixelCoordBadge" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #60a5fa;">(X: 0, Y: 0)</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div id="currentPixelSwatch" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #475569; background: #000000; flex-shrink: 0;"></div>
+                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #cbd5e1; line-height: 1.4;">
+                                <div><strong id="currentPixelRgbText">RGB(0, 0, 0)</strong> <span id="currentPixelHexText" style="color: #94a3b8;">#000000</span></div>
+                                <div style="font-size: 10px; color: #64748b;" id="currentPixelBinText">R:00000000 G:00000000 B:00000000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: COLOR & RGB BYTE VALUE MODIFIER (0 - 255) -->
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Target Color & Byte Palette</span>
+                            <input type="color" id="blockColorPicker" value="#ff0055" oninput="syncFromColorPicker(this.value)" style="width: 28px; height: 22px; padding: 0; border: none; background: transparent; cursor: pointer; border-radius: 4px;">
+                        </div>
+                        <div class="swatches-palette-grid">
+                            <button type="button" class="color-swatch-btn" style="background: #ef4444;" onclick="applyColorSwatch('#ef4444')" title="Pure Red"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #22c55e;" onclick="applyColorSwatch('#22c55e')" title="Lime Green"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #3b82f6;" onclick="applyColorSwatch('#3b82f6')" title="Electric Blue"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #06b6d4;" onclick="applyColorSwatch('#06b6d4')" title="Cyan"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #ec4899;" onclick="applyColorSwatch('#ec4899')" title="Magenta Pink"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #eab308;" onclick="applyColorSwatch('#eab308')" title="Bright Yellow"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #f97316;" onclick="applyColorSwatch('#f97316')" title="Orange"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #8b5cf6;" onclick="applyColorSwatch('#8b5cf6')" title="Purple"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #ffffff;" onclick="applyColorSwatch('#ffffff')" title="White (255,255,255)"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #000000;" onclick="applyColorSwatch('#000000')" title="Black (0,0,0)"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #64748b;" onclick="applyColorSwatch('#64748b')" title="Neutral Gray"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #14b8a6;" onclick="applyColorSwatch('#14b8a6')" title="Teal"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #7c2d12;" onclick="applyColorSwatch('#7c2d12')" title="Dark Amber"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #1e1b4b;" onclick="applyColorSwatch('#1e1b4b')" title="Deep Indigo"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #047857;" onclick="applyColorSwatch('#047857')" title="Emerald"></button>
+                            <button type="button" class="color-swatch-btn" style="background: #be185d;" onclick="applyColorSwatch('#be185d')" title="Rose Crimson"></button>
+                        </div>
+
+                        <!-- RED CHANNEL BYTE (0-255) -->
+                        <div class="rgb-channel-card">
+                            <div class="rgb-channel-header">
+                                <span style="font-size: 11px; font-weight: 700; color: #f87171;">🔴 RED (R) BYTE [0 - 255]</span>
+                                <span id="blockRBinBadge" class="byte-binary-badge">11111111</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="range" id="blockRSlider" min="0" max="255" value="255" oninput="syncByteInput('r', this.value)" style="flex: 1; accent-color: #ef4444;">
+                                <input type="number" id="blockRInput" min="0" max="255" value="255" oninput="syncByteInput('r', this.value)" class="roi-coord-input" style="width: 58px; font-weight: 700; color: #f87171;">
+                            </div>
+                        </div>
+
+                        <!-- GREEN CHANNEL BYTE (0-255) -->
+                        <div class="rgb-channel-card">
+                            <div class="rgb-channel-header">
+                                <span style="font-size: 11px; font-weight: 700; color: #4ade80;">🟢 GREEN (G) BYTE [0 - 255]</span>
+                                <span id="blockGBinBadge" class="byte-binary-badge">00000000</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="range" id="blockGSlider" min="0" max="255" value="0" oninput="syncByteInput('g', this.value)" style="flex: 1; accent-color: #22c55e;">
+                                <input type="number" id="blockGInput" min="0" max="255" value="0" oninput="syncByteInput('g', this.value)" class="roi-coord-input" style="width: 58px; font-weight: 700; color: #4ade80;">
+                            </div>
+                        </div>
+
+                        <!-- BLUE CHANNEL BYTE (0-255) -->
+                        <div class="rgb-channel-card">
+                            <div class="rgb-channel-header">
+                                <span style="font-size: 11px; font-weight: 700; color: #60a5fa;">🔵 BLUE (B) BYTE [0 - 255]</span>
+                                <span id="blockBBinBadge" class="byte-binary-badge">01010101</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="range" id="blockBSlider" min="0" max="255" value="85" oninput="syncByteInput('b', this.value)" style="flex: 1; accent-color: #3b82f6;">
+                                <input type="number" id="blockBInput" min="0" max="255" value="85" oninput="syncByteInput('b', this.value)" class="roi-coord-input" style="width: 58px; font-weight: 700; color: #60a5fa;">
+                            </div>
+                        </div>
+
+                        <!-- CHANNELS & OPERATION MODE -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                            <div>
+                                <label style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Channels</label>
+                                <select id="blockChannelSelect" class="select-styled" style="font-size: 12px; padding: 6px 8px;">
+                                    <option value="all" selected>🎨 All Channels (RGB)</option>
+                                    <option value="R">🔴 Red Channel Only</option>
+                                    <option value="G">🟢 Green Channel Only</option>
+                                    <option value="B">🔵 Blue Channel Only</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Operation</label>
+                                <select id="blockOpSelect" class="select-styled" style="font-size: 12px; padding: 6px 8px;">
+                                    <option value="set_value" selected>⚡ Set Exact Byte Color</option>
+                                    <option value="offset">📈 Byte Offset (Delta +/-)</option>
+                                    <option value="bitwise_xor">⚡ Bitwise XOR Mask</option>
+                                    <option value="bitwise_and">⚡ Bitwise AND Mask</option>
+                                    <option value="invert">🌓 Invert (255 - Byte)</option>
+                                    <option value="random_range">🔀 Random Byte Range</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: STAGED BLOCKS QUEUE -->
+                    <div id="stagedBlocksContainer" style="margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Staged Block Queue (<span id="stagedCountBadge">0</span>)</span>
+                            <button type="button" style="background: transparent; border: none; color: #ef4444; font-size: 11px; cursor: pointer; text-decoration: underline;" onclick="clearStagedBlocks()">Clear All</button>
+                        </div>
+                        <div id="stagedBlocksList" style="max-height: 120px; overflow-y: auto;">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                        <button type="button" class="btn btn-secondary" style="flex: 1; justify-content: center; font-size: 12px;" onclick="stageCurrentBlock()">
+                            ➕ Stage Block
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="justify-content: center; font-size: 12px; color: #38bdf8;" onclick="resetBlockToCenter()">
+                            🎯 Center 64px
+                        </button>
+                    </div>
+
+                    <button type="button" class="btn btn-primary action-button-full" id="btnApplyBlock" onclick="executeBlockManipulation()" style="background: linear-gradient(135deg, #ec4899, #8b5cf6); box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);">
+                        <span id="btnApplyBlockText">🎨 Apply Pixel Block Color & Byte Changes</span>
                     </button>
                 </div>
 
@@ -1381,14 +2084,126 @@
 
             <!-- RIGHT COLUMN: RESULTS -->
             <div class="right-results">
+                <!-- INTERACTIVE PIXEL CANVAS WORKSPACE (Crop Slot, Block Studio & Exchange Studio) -->
+                <div class="canvas-workspace-card hidden" id="blockCanvasWorkspace">
+                    <div class="canvas-toolbar">
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h3 id="canvasWorkspaceTitle" style="font-size: 15px; font-weight: 800; color: #ec4899; display: flex; align-items: center; gap: 6px;">
+                                🖌️ Interactive Canvas Workspace
+                            </h3>
+                            <span id="canvasWorkspaceSubtitle" style="font-size: 11px; color: #94a3b8;">(Hover to inspect bytes | Drag to draw slot rectangle or click to paint)</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                            <!-- Drawing Mode Switcher -->
+                            <div id="canvasDrawingModeGroup" style="display: flex; gap: 4px; background: #0f172a; padding: 3px; border-radius: 8px; border: 1px solid #334155;">
+                                <button type="button" class="crop-slot-btn active" id="btnDrawModeBox" style="padding: 4px 8px; font-size: 11px;" onclick="setCanvasDrawingMode('box')">📐 Drag Slot Rectangle</button>
+                                <button type="button" class="crop-slot-btn" id="btnDrawModePaint" style="padding: 4px 8px; font-size: 11px;" onclick="setCanvasDrawingMode('paint')">🖌️ Paint by Bytes</button>
+                            </div>
+                            <div id="exchangeSlotPickBtns" class="hidden" style="display: flex; gap: 4px; margin-right: 6px;">
+                                <button type="button" class="btn btn-secondary active" id="btnPickA" style="padding: 4px 10px; font-size: 11px; color: #22d3ee; border-color: #06b6d4;" onclick="setActiveExchangePickMode('a')">🟦 Slot A</button>
+                                <button type="button" class="btn btn-secondary" id="btnPickB" style="padding: 4px 10px; font-size: 11px; color: #a3e635; border-color: #84cc16;" onclick="setActiveExchangePickMode('b')">🟩 Slot B</button>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="btnQuickApplyBytes" style="padding: 5px 12px; font-size: 11px; background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none;" onclick="executeBlockManipulation()" title="Modify the drawn slot with selected 0-255 RGB bytes">⚡ Apply Bytes to Slot</button>
+                            <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="zoomBlockCanvas(1.25)">🔍 Zoom In</button>
+                            <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="zoomBlockCanvas(0.8)">🔍 Zoom Out</button>
+                            <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="resetBlockCanvasZoom()">🔄 Reset Zoom</button>
+                            <button type="button" class="btn btn-secondary" id="btnToggleGridLines" style="padding: 5px 10px; font-size: 11px; color: #ec4899;" onclick="toggleCanvasGridLines()">▦ Grid: ON</button>
+                        </div>
+                    </div>
+                    <div class="canvas-scroll-viewport" id="canvasViewport">
+                        <canvas id="blockStudioCanvas"></canvas>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #94a3b8; flex-wrap: wrap; gap: 8px;">
+                        <div>Cursor: <strong id="canvasCursorCoords" style="color: #60a5fa; font-family: 'JetBrains Mono', monospace;">(X: 0, Y: 0)</strong> | Pixel Value: <strong id="canvasCursorRgb" style="color: #cbd5e1; font-family: 'JetBrains Mono', monospace;">RGB(0, 0, 0)</strong></div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #ec4899;">Slot Info: <span id="canvasBlockInfo">8×8 px</span> | Byte Palette: <span id="canvasTargetByteLabel" style="color: #60a5fa;">RGB(255, 0, 85)</span></div>
+                    </div>
+                </div>
+
                 <!-- VIEW 1: MATRIX VIEW -->
                 <div id="matrixViewSection">
                     <div class="glass-card">
                         <div class="card-header-styled">
-                            <h2>🚀 Simultaneous Multi-Percentage Matrix (5%, 10%, 25%, 75%, 100%)</h2>
+                            <div>
+                                <h2>🚀 Simultaneous Multi-Percentage Matrix (<span id="matrixTierSummaryText">Selected Tiers</span>)</h2>
+                                <div id="matrixActiveSlotBanner" style="font-size: 11px; color: #a855f7; font-weight: 700; margin-top: 4px;">
+                                    Target Area: <span id="matrixActiveSlotText" style="color: #38bdf8;">🌐 Whole Image</span>
+                                </div>
+                            </div>
                             <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="executeMultiPercentageMatrix()">
-                                🔄 Refresh
+                                🔄 Refresh Matrix
                             </button>
+                        </div>
+
+                        <!-- INLINE MATRIX SLOT & DIMENSION SELECTOR -->
+                        <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase;">🎯 Matrix Slot Selector:</span>
+                                    <span id="matrixSlotDimensionsBadge" style="font-size: 11px; color: #a855f7; font-family: 'JetBrains Mono', monospace; font-weight: 700;">🌐 Whole Image (Full Resolution)</span>
+                                </div>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 10px; color: #38bdf8;" onclick="toggleCanvasCropMode()">
+                                        ✂️ Interactive Canvas Crop
+                                    </button>
+                                    <button type="button" class="btn btn-primary" style="padding: 4px 12px; font-size: 11px; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #0f172a; font-weight: 800; border: none;" onclick="executeMultiPercentageMatrix()">
+                                        ⚡ Run Matrix on Selected Slot
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Fast Slot Preset Buttons -->
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <button type="button" class="crop-slot-btn active" id="mBtnSlotFull" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('full')">🌐 Whole Image</button>
+                                <button type="button" class="crop-slot-btn" id="mBtnSlotCenter" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('center')">🎯 Center Slot (50%)</button>
+                                <button type="button" class="crop-slot-btn" id="mBtnSlotSquare" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('square')">🔲 1:1 Square</button>
+                                <button type="button" class="crop-slot-btn" id="mBtnSlotTopHalf" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('top_half')">⬆️ Top Half</button>
+                                <button type="button" class="crop-slot-btn" id="mBtnSlotBottomHalf" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('bottom_half')">⬇️ Bottom Half</button>
+                                <button type="button" class="crop-slot-btn" id="mBtnSlotLeftHalf" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('left_half')">⬅️ Left Half</button>
+                                <button type="button" class="crop-slot-btn" id="mBtnSlotRightHalf" style="padding: 4px 10px; font-size: 11px;" onclick="selectCropSlotMode('right_half')">➡️ Right Half</button>
+                            </div>
+
+                            <!-- Matrix Custom Coordinates & Dimensions (User Editable) -->
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: rgba(0, 0, 0, 0.3); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06);">
+                                <span style="font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Custom Slot Dimensions:</span>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="font-size: 11px; color: #64748b;">Origin X:</span>
+                                    <input type="number" id="matrixRoiX1" class="roi-coord-input" style="width: 60px; font-size: 11px; padding: 3px 6px;" value="0" min="0" oninput="syncFromMatrixSlotInputs()">
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="font-size: 11px; color: #64748b;">Origin Y:</span>
+                                    <input type="number" id="matrixRoiY1" class="roi-coord-input" style="width: 60px; font-size: 11px; padding: 3px 6px;" value="0" min="0" oninput="syncFromMatrixSlotInputs()">
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="font-size: 11px; color: #64748b;">Width:</span>
+                                    <input type="number" id="matrixRoiW" class="roi-coord-input" style="width: 64px; font-size: 11px; padding: 3px 6px; color: #38bdf8; font-weight: 700;" value="512" min="1" oninput="syncFromMatrixSlotInputs()">
+                                </div>
+                                <span style="color: #64748b; font-weight: 700;">×</span>
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    <span style="font-size: 11px; color: #64748b;">Height:</span>
+                                    <input type="number" id="matrixRoiH" class="roi-coord-input" style="width: 64px; font-size: 11px; padding: 3px 6px; color: #38bdf8; font-weight: 700;" value="512" min="1" oninput="syncFromMatrixSlotInputs()">
+                                    <span style="font-size: 11px; color: #64748b;">px</span>
+                                </div>
+                                <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+                                    <span id="matrixRoiTotalPx" style="font-size: 11px; color: #60a5fa; font-family: 'JetBrains Mono', monospace;">512×512 (262,144 px)</span>
+                                    <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 10px; color: #ec4899; border-color: #ec4899;" onclick="syncFromMatrixSlotInputs(); executeMultiPercentageMatrix();">
+                                        Apply & Compute
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                                <span style="font-size: 11px; font-weight: 700; color: #60a5fa; text-transform: uppercase;">⚡ Select Percentage Tiers to Run:</span>
+                                <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 10px;" onclick="selectTierPreset('all')">🌟 All 16 Tiers</button>
+                                    <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 10px;" onclick="selectTierPreset('std5')">⚡ Standard 5</button>
+                                    <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 10px;" onclick="selectTierPreset('deciles')">📊 Deciles (10-100%)</button>
+                                    <button type="button" class="btn btn-secondary" style="padding: 2px 8px; font-size: 10px;" onclick="selectTierPreset('fine')">🔬 Fine (1-25%)</button>
+                                </div>
+                            </div>
+                            <div class="pct-tier-matrix-grid" id="matrixTierPillGrid">
+                                <!-- Populated dynamically with all percentage tiers -->
+                            </div>
                         </div>
                         <div class="matrix-cards-row" id="matrixCardsContainer">
                             <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
@@ -1576,25 +2391,105 @@
         let selectedBitPlane = 0;
         let singleStatsData = null;
         let grayStatsData = null;
+        let blockStatsData = null;
         let sipiCatalog = null;
+        let stagedBlocks = [];
+        let canvasZoom = 1.0;
+        let showCanvasGrid = true;
+        let blockCanvasImg = null;
+        let blockImgLoaded = false;
+        let canvasHoverX = 0, canvasHoverY = 0;
+        let isMouseDownOnCanvas = false;
+
+        let activeExchangePickMode = 'a'; // 'a' (Source) or 'b' (Target)
+        let stagedExchanges = [];
+        let exchangeStatsData = null;
+        let isCanvasCropMode = false;
+        let isCropDragging = false;
+        let cropDragStartX = 0, cropDragStartY = 0;
+        const ALL_PERCENTAGE_TIERS = [1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100];
+        let selectedMatrixTiers = [5, 10, 25, 75, 100];
+
+        let canvasDrawingMode = 'box'; // 'box' (Drag Slot Rectangle) or 'paint' (Direct Paint)
+        function setCanvasDrawingMode(mode) {
+            canvasDrawingMode = mode;
+            const btnBox = document.getElementById('btnDrawModeBox');
+            const btnPaint = document.getElementById('btnDrawModePaint');
+            if (btnBox) btnBox.classList.toggle('active', mode === 'box');
+            if (btnPaint) btnPaint.classList.toggle('active', mode === 'paint');
+        }
 
         function switchViewTab(tab) {
             activeViewTab = tab;
             document.querySelectorAll('.section-tab-btn').forEach(btn => {
-                btn.classList.remove('active', 'gray-active');
+                btn.classList.remove('active', 'block-active', 'gray-active', 'exchange-active');
             });
 
-            const btn = document.getElementById(tab === 'matrix' ? 'tabBtnMatrix' : tab === 'single' ? 'tabBtnSingle' : 'tabBtnGray');
-            if (btn) btn.classList.add('active', tab === 'gray' ? 'gray-active' : '');
+            const btnId = tab === 'matrix' ? 'tabBtnMatrix' : tab === 'exchange' ? 'tabBtnExchange' : tab === 'block' ? 'tabBtnBlock' : tab === 'single' ? 'tabBtnSingle' : 'tabBtnGray';
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.classList.add('active');
+                if (tab === 'exchange') btn.classList.add('exchange-active');
+                if (tab === 'block') btn.classList.add('block-active');
+                if (tab === 'gray') btn.classList.add('gray-active');
+            }
 
-            document.getElementById('rgbControlsCard').classList.toggle('hidden', tab === 'gray');
+            // Controls cards visibility
+            document.getElementById('rgbControlsCard').classList.toggle('hidden', tab !== 'single' && tab !== 'matrix');
+            const btnMulti = document.getElementById('btnRunMulti');
+            const btnSingle = document.getElementById('btnRunSingle');
+            const singlePctGroup = document.getElementById('singleTierPercentGroup');
+            if (btnMulti) btnMulti.classList.toggle('hidden', tab !== 'matrix');
+            if (btnSingle) btnSingle.classList.toggle('hidden', tab !== 'single');
+            if (singlePctGroup) singlePctGroup.classList.toggle('hidden', tab !== 'single');
+
+            document.getElementById('exchangeControlsCard').classList.toggle('hidden', tab !== 'exchange');
+            document.getElementById('blockControlsCard').classList.toggle('hidden', tab !== 'block');
             document.getElementById('grayControlsCard').classList.toggle('hidden', tab !== 'gray');
             document.getElementById('matrixViewSection').classList.toggle('hidden', tab !== 'matrix');
             document.getElementById('singleAndGraySection').classList.toggle('hidden', tab === 'matrix');
+            
+            // Canvas workspace visibility
+            const showCanvas = (tab === 'block' || tab === 'exchange' || isCanvasCropMode);
+            document.getElementById('blockCanvasWorkspace').classList.toggle('hidden', !showCanvas);
+            const pickBtns = document.getElementById('exchangeSlotPickBtns');
+            if (pickBtns) pickBtns.classList.toggle('hidden', tab !== 'exchange');
+            const drawingGroup = document.getElementById('canvasDrawingModeGroup');
+            if (drawingGroup) drawingGroup.classList.toggle('hidden', tab !== 'block');
+            const quickApply = document.getElementById('btnQuickApplyBytes');
+            if (quickApply) quickApply.classList.toggle('hidden', tab !== 'block');
             document.getElementById('histCanvasContainer').classList.toggle('hidden', tab !== 'gray');
 
+            const titleEl = document.getElementById('canvasWorkspaceTitle');
+            const subEl = document.getElementById('canvasWorkspaceSubtitle');
+            if (tab === 'exchange') {
+                if (titleEl) titleEl.innerHTML = '🔄 Pixel Crop & Block Exchange Studio';
+                if (subEl) subEl.textContent = '(Click or drag on canvas to position Slot A [Source] or Slot B [Target])';
+            } else if (tab === 'block') {
+                if (titleEl) titleEl.innerHTML = '🎨 Pixel Block Color & Byte Studio';
+                if (subEl) subEl.textContent = '(Hover to inspect bytes | Drag to select slot rectangle or click to paint)';
+            } else if (tab === 'matrix') {
+                if (titleEl) titleEl.innerHTML = '✂️ Interactive Canvas Crop Slot Workspace (Multi-Percentage Matrix)';
+                if (subEl) subEl.textContent = '(Drag to select target slot on canvas for matrix computation)';
+            } else {
+                if (titleEl) titleEl.innerHTML = '✂️ Interactive Canvas Crop Slot Workspace';
+                if (subEl) subEl.textContent = '(Click or drag to crop rectangle slot on canvas)';
+            }
+
+            updateSlotPxTotalBadge();
+            updateMatrixHeaderSlotBadge();
+
             if (tab === 'matrix') {
+                initMatrixTierSelector();
                 executeMultiPercentageMatrix();
+            } else if (tab === 'exchange') {
+                initBlockCanvas();
+                if (exchangeStatsData) renderSingleResults(exchangeStatsData);
+                else updateExchangeCanvasOverlay();
+            } else if (tab === 'block') {
+                initBlockCanvas();
+                if (blockStatsData) renderSingleResults(blockStatsData);
+                else inspectPixelCoord(0, 0);
             } else if (tab === 'single') {
                 if (!singleStatsData) executeSingleManipulation();
                 else renderSingleResults(singleStatsData);
@@ -1604,47 +2499,367 @@
             }
         }
 
-        // ROI PRESETS
-        function selectRoiPreset(preset) {
-            document.querySelectorAll('.roi-preset-btn').forEach(b => b.classList.remove('active'));
-            if (event && event.target) event.target.classList.add('active');
-            const badge = document.getElementById('roiStatusBadge');
+        // DYNAMIC CROP SLOT SELECTION (Presets & User Slots)
+        function selectCropSlotMode(mode) {
+            document.querySelectorAll('.crop-slot-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(
+                mode === 'full' ? 'btnSlotFull' :
+                mode === 'square' ? 'btnSlotSquare' :
+                mode === '4_3' ? 'btnSlot43' :
+                mode === '16_9' ? 'btnSlot169' :
+                mode === 'center' ? 'btnSlotCenter' :
+                mode === 'top_half' ? 'btnSlotTopHalf' :
+                mode === 'bottom_half' ? 'btnSlotBottomHalf' :
+                mode === 'left_half' ? 'btnSlotLeftHalf' :
+                mode === 'right_half' ? 'btnSlotRightHalf' : ''
+            );
+            if (btn) btn.classList.add('active');
 
-            if (preset === 'full') {
+            const mBtn = document.getElementById(
+                mode === 'full' ? 'mBtnSlotFull' :
+                mode === 'square' ? 'mBtnSlotSquare' :
+                mode === 'center' ? 'mBtnSlotCenter' :
+                mode === 'top_half' ? 'mBtnSlotTopHalf' :
+                mode === 'bottom_half' ? 'mBtnSlotBottomHalf' :
+                mode === 'left_half' ? 'mBtnSlotLeftHalf' :
+                mode === 'right_half' ? 'mBtnSlotRightHalf' : ''
+            );
+            if (mBtn) mBtn.classList.add('active');
+
+            const w = blockCanvasImg && blockImgLoaded ? blockCanvasImg.width : 512;
+            const h = blockCanvasImg && blockImgLoaded ? blockCanvasImg.height : 512;
+            applyCropSlotMath(mode, w, h);
+        }
+
+        function applyCropSlotMath(mode, w, h) {
+            const badge = document.getElementById('roiStatusBadge');
+            if (mode === 'full') {
                 currentRoi = null;
-                badge.textContent = '🌐 Entire Image';
-            } else if (preset === 'center') {
-                currentRoi = { x1: 50, y1: 50, x2: 200, y2: 200 };
-                badge.textContent = '🎯 Center 50%';
-            } else if (preset === 'top') {
-                currentRoi = { x1: 0, y1: 0, x2: 500, y2: 250 };
-                badge.textContent = '⬆️ Top Half';
-            } else if (preset === 'bottom') {
-                currentRoi = { x1: 0, y1: 250, x2: 500, y2: 500 };
-                badge.textContent = '⬇️ Bottom Half';
-            } else if (preset === 'left') {
-                currentRoi = { x1: 0, y1: 0, x2: 250, y2: 500 };
-                badge.textContent = '⬅️ Left Half';
-            } else if (preset === 'right') {
-                currentRoi = { x1: 250, y1: 0, x2: 500, y2: 500 };
-                badge.textContent = '➡️ Right Half';
-            }
-            if (currentRoi) {
-                document.getElementById('roiX1').value = currentRoi.x1;
-                document.getElementById('roiY1').value = currentRoi.y1;
-                document.getElementById('roiX2').value = currentRoi.x2;
-                document.getElementById('roiY2').value = currentRoi.y2;
+                if (badge) badge.textContent = '🌐 Entire Image';
+                const rx1 = document.getElementById('roiX1');
+                const ry1 = document.getElementById('roiY1');
+                const rw = document.getElementById('roiW');
+                const rh = document.getElementById('roiH');
+                const rx2 = document.getElementById('roiX2');
+                const ry2 = document.getElementById('roiY2');
+                if (rx1) rx1.value = 0;
+                if (ry1) ry1.value = 0;
+                if (rw) rw.value = w;
+                if (rh) rh.value = h;
+                if (rx2) rx2.value = w;
+                if (ry2) ry2.value = h;
+
+                const mx1 = document.getElementById('matrixRoiX1');
+                const my1 = document.getElementById('matrixRoiY1');
+                const mw = document.getElementById('matrixRoiW');
+                const mh = document.getElementById('matrixRoiH');
+                if (mx1) mx1.value = 0;
+                if (my1) my1.value = 0;
+                if (mw) mw.value = w;
+                if (mh) mh.value = h;
+
+                syncBlockInputsFromRoi(0, 0, w, h);
+                updateSlotPxTotalBadge();
+                updateMatrixHeaderSlotBadge();
+                renderBlockCanvas();
+            } else {
+                let rw = w, rh = h, rx = 0, ry = 0;
+                if (mode === 'square') {
+                    const side = Math.floor(Math.min(w, h) * 0.6);
+                    rw = side; rh = side;
+                    rx = Math.floor((w - side) / 2);
+                    ry = Math.floor((h - side) / 2);
+                } else if (mode === '4_3') {
+                    const base = Math.floor(Math.min(w, h * (4/3)) * 0.6);
+                    rw = base; rh = Math.floor(base * 0.75);
+                    rx = Math.floor((w - rw) / 2);
+                    ry = Math.floor((h - rh) / 2);
+                } else if (mode === '16_9') {
+                    const base = Math.floor(Math.min(w, h * (16/9)) * 0.7);
+                    rw = base; rh = Math.floor(base * (9/16));
+                    rx = Math.floor((w - rw) / 2);
+                    ry = Math.floor((h - rh) / 2);
+                } else if (mode === 'center') {
+                    rw = Math.floor(w * 0.5);
+                    rh = Math.floor(h * 0.5);
+                    rx = Math.floor(w * 0.25);
+                    ry = Math.floor(h * 0.25);
+                } else if (mode === 'top_half') {
+                    rw = w; rh = Math.floor(h * 0.5);
+                    rx = 0; ry = 0;
+                } else if (mode === 'bottom_half') {
+                    rw = w; rh = Math.floor(h * 0.5);
+                    rx = 0; ry = Math.floor(h * 0.5);
+                } else if (mode === 'left_half') {
+                    rw = Math.floor(w * 0.5); rh = h;
+                    rx = 0; ry = 0;
+                } else if (mode === 'right_half') {
+                    rw = Math.floor(w * 0.5); rh = h;
+                    rx = Math.floor(w * 0.5); ry = 0;
+                }
+                syncAllSlotInputs(rx, ry, rw, rh);
+                renderBlockCanvas();
             }
         }
 
+        function setCropBlockSlot(bw, bh, btn) {
+            document.querySelectorAll('.crop-block-chip').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const imgW = blockCanvasImg && blockImgLoaded ? blockCanvasImg.width : 512;
+            const imgH = blockCanvasImg && blockImgLoaded ? blockCanvasImg.height : 512;
+            let curX = parseInt(document.getElementById('roiX1').value) || 0;
+            let curY = parseInt(document.getElementById('roiY1').value) || 0;
+            if (curX + bw > imgW) curX = Math.max(0, imgW - bw);
+            if (curY + bh > imgH) curY = Math.max(0, imgH - bh);
+
+            syncAllSlotInputs(curX, curY, bw, bh);
+            renderBlockCanvas();
+        }
+
+        function applyUserCustomDimension() {
+            const wInput = document.getElementById('customDimW');
+            const hInput = document.getElementById('customDimH');
+            const w = parseInt(wInput ? wInput.value : 0) || 64;
+            const h = parseInt(hInput ? hInput.value : 0) || 64;
+            let curX = parseInt(document.getElementById('roiX1').value) || 0;
+            let curY = parseInt(document.getElementById('roiY1').value) || 0;
+            document.querySelectorAll('.crop-block-chip').forEach(b => b.classList.remove('active'));
+            const customChip = document.getElementById('chipCustomDim');
+            if (customChip) customChip.classList.add('active');
+            syncAllSlotInputs(curX, curY, w, h);
+            renderBlockCanvas();
+        }
+
+        function focusCustomDimInputs() {
+            const wInput = document.getElementById('customDimW');
+            if (wInput) wInput.focus();
+            document.querySelectorAll('.crop-block-chip').forEach(b => b.classList.remove('active'));
+            const customChip = document.getElementById('chipCustomDim');
+            if (customChip) customChip.classList.add('active');
+        }
+
+        function toggleCanvasCropMode() {
+            isCanvasCropMode = !isCanvasCropMode;
+            const btn = document.getElementById('btnToggleCropOverlay');
+            if (btn) {
+                btn.style.color = isCanvasCropMode ? '#22c55e' : '#38bdf8';
+                btn.textContent = isCanvasCropMode ? '✅ Drawing Crop Box Active' : '✂️ Interactive Crop Box';
+            }
+            document.getElementById('blockCanvasWorkspace').classList.remove('hidden');
+            initBlockCanvas();
+        }
+
+        function syncAllSlotInputs(x, y, w, h) {
+            const imgW = blockCanvasImg && blockImgLoaded ? blockCanvasImg.width : 512;
+            const imgH = blockCanvasImg && blockImgLoaded ? blockCanvasImg.height : 512;
+
+            x = Math.max(0, Math.min(imgW - 1, x));
+            y = Math.max(0, Math.min(imgH - 1, y));
+            w = Math.max(1, Math.min(imgW - x, w));
+            h = Math.max(1, Math.min(imgH - y, h));
+
+            currentRoi = { x1: x, y1: y, x2: x + w, y2: y + h, w: w, h: h };
+
+            // Card 1 Inputs
+            const rx1 = document.getElementById('roiX1');
+            const ry1 = document.getElementById('roiY1');
+            const rw = document.getElementById('roiW');
+            const rh = document.getElementById('roiH');
+            const rx2 = document.getElementById('roiX2');
+            const ry2 = document.getElementById('roiY2');
+            if (rx1) rx1.value = x;
+            if (ry1) ry1.value = y;
+            if (rw) rw.value = w;
+            if (rh) rh.value = h;
+            if (rx2) rx2.value = x + w;
+            if (ry2) ry2.value = y + h;
+
+            // Custom Dimension Row
+            const cdw = document.getElementById('customDimW');
+            const cdh = document.getElementById('customDimH');
+            if (cdw) cdw.value = w;
+            if (cdh) cdh.value = h;
+
+            // Block Studio Inputs
+            const bx = document.getElementById('blockX');
+            const by = document.getElementById('blockY');
+            const bw = document.getElementById('blockW');
+            const bh = document.getElementById('blockH');
+            if (bx) bx.value = x;
+            if (by) by.value = y;
+            if (bw) bw.value = w;
+            if (bh) bh.value = h;
+
+            // Matrix Inline Slot Inputs
+            const mx1 = document.getElementById('matrixRoiX1');
+            const my1 = document.getElementById('matrixRoiY1');
+            const mw = document.getElementById('matrixRoiW');
+            const mh = document.getElementById('matrixRoiH');
+            if (mx1) mx1.value = x;
+            if (my1) my1.value = y;
+            if (mw) mw.value = w;
+            if (mh) mh.value = h;
+
+            // Labels and Badges
+            const labelBlock = document.getElementById('labelBlockSize');
+            if (labelBlock) labelBlock.textContent = `${w} × ${h} Pixels`;
+            const canvasInfo = document.getElementById('canvasBlockInfo');
+            if (canvasInfo) canvasInfo.textContent = `${w} × ${h} px`;
+            const labelCrop = document.getElementById('labelCropBlock');
+            if (labelCrop) labelCrop.textContent = `${w}×${h} px`;
+            const roiBadge = document.getElementById('roiStatusBadge');
+            if (roiBadge) roiBadge.textContent = `Slot (${x},${y}) ${w}×${h}px`;
+
+            updateSlotPxTotalBadge();
+            updateMatrixHeaderSlotBadge();
+        }
+
+        function syncFromMatrixSlotInputs() {
+            const mx1 = document.getElementById('matrixRoiX1');
+            const my1 = document.getElementById('matrixRoiY1');
+            const mw = document.getElementById('matrixRoiW');
+            const mh = document.getElementById('matrixRoiH');
+            const x = parseInt(mx1 ? mx1.value : 0) || 0;
+            const y = parseInt(my1 ? my1.value : 0) || 0;
+            const w = parseInt(mw ? mw.value : 512) || 512;
+            const h = parseInt(mh ? mh.value : 512) || 512;
+            syncAllSlotInputs(x, y, w, h);
+            renderBlockCanvas();
+        }
+
+        function syncBlockInputsFromRoi(x, y, w, h) {
+            syncAllSlotInputs(x, y, w, h);
+        }
+
+        function syncRoiFromBlockInputs() {
+            const x = parseInt(document.getElementById('blockX').value) || 0;
+            const y = parseInt(document.getElementById('blockY').value) || 0;
+            const w = parseInt(document.getElementById('blockW').value) || 8;
+            const h = parseInt(document.getElementById('blockH').value) || 8;
+            syncAllSlotInputs(x, y, w, h);
+            renderBlockCanvas();
+        }
+
         function updateRoiFromInputs() {
-            currentRoi = {
-                x1: parseInt(document.getElementById('roiX1').value) || 0,
-                y1: parseInt(document.getElementById('roiY1').value) || 0,
-                x2: parseInt(document.getElementById('roiX2').value) || 500,
-                y2: parseInt(document.getElementById('roiY2').value) || 500
-            };
-            document.getElementById('roiStatusBadge').textContent = `Custom (${currentRoi.x1},${currentRoi.y1})..(${currentRoi.x2},${currentRoi.y2})`;
+            const x = parseInt(document.getElementById('roiX1').value) || 0;
+            const y = parseInt(document.getElementById('roiY1').value) || 0;
+            const w = parseInt(document.getElementById('roiW').value) || 64;
+            const h = parseInt(document.getElementById('roiH').value) || 64;
+            syncAllSlotInputs(x, y, w, h);
+            renderBlockCanvas();
+        }
+
+        function updateRoiFromDimInputs() {
+            updateRoiFromInputs();
+        }
+
+        function applySlotToActiveTab() {
+            if (activeViewTab === 'matrix') {
+                executeMultiPercentageMatrix();
+            } else if (activeViewTab === 'block') {
+                executeBlockManipulation();
+            } else if (activeViewTab === 'single') {
+                executeSingleManipulation();
+            } else if (activeViewTab === 'gray') {
+                executeGrayscalePercentage();
+            } else if (activeViewTab === 'exchange') {
+                executePixelExchange();
+            }
+        }
+
+        function updateSlotPxTotalBadge() {
+            const el = document.getElementById('labelSlotPxTotal');
+            if (!el) return;
+            const imgW = blockCanvasImg && blockImgLoaded ? blockCanvasImg.width : 512;
+            const imgH = blockCanvasImg && blockImgLoaded ? blockCanvasImg.height : 512;
+            const totalImgPx = imgW * imgH;
+            if (!currentRoi) {
+                el.textContent = `${totalImgPx.toLocaleString()} px (100%)`;
+            } else {
+                const slotPx = currentRoi.w * currentRoi.h;
+                const pct = totalImgPx > 0 ? ((slotPx / totalImgPx) * 100).toFixed(1) : 0;
+                el.textContent = `${slotPx.toLocaleString()} px (${pct}%)`;
+            }
+        }
+
+        function updateMatrixHeaderSlotBadge() {
+            const textEl = document.getElementById('matrixActiveSlotText');
+            const mBadge = document.getElementById('matrixSlotDimensionsBadge');
+            const mPx = document.getElementById('matrixRoiTotalPx');
+            const imgW = blockCanvasImg && blockImgLoaded ? blockCanvasImg.width : 512;
+            const imgH = blockCanvasImg && blockImgLoaded ? blockCanvasImg.height : 512;
+            const totalImgPx = imgW * imgH;
+
+            if (!currentRoi) {
+                if (textEl) {
+                    textEl.innerHTML = '🌐 Whole Image';
+                    textEl.style.color = '#38bdf8';
+                }
+                if (mBadge) mBadge.textContent = '🌐 Whole Image (Full Resolution)';
+                if (mPx) mPx.textContent = `${imgW}×${imgH} (${totalImgPx.toLocaleString()} px)`;
+            } else {
+                const pxCount = currentRoi.w * currentRoi.h;
+                const pct = totalImgPx > 0 ? ((pxCount / totalImgPx) * 100).toFixed(1) : 0;
+                if (textEl) {
+                    textEl.innerHTML = `🎯 Crop Slot (${currentRoi.x1},${currentRoi.y1}) ${currentRoi.w}×${currentRoi.h}px (${pxCount.toLocaleString()} px)`;
+                    textEl.style.color = '#ec4899';
+                }
+                if (mBadge) mBadge.textContent = `🎯 Slot (${currentRoi.x1},${currentRoi.y1}) ${currentRoi.w}×${currentRoi.h} px`;
+                if (mPx) mPx.textContent = `${currentRoi.w}×${currentRoi.h} (${pxCount.toLocaleString()} px - ${pct}%)`;
+            }
+        }
+
+        // MATRIX PERCENTAGE TIERS SUITE
+        function initMatrixTierSelector() {
+            const grid = document.getElementById('matrixTierPillGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            ALL_PERCENTAGE_TIERS.forEach(pct => {
+                const pill = document.createElement('div');
+                pill.className = 'pct-tier-pill' + (selectedMatrixTiers.includes(pct) ? ' selected' : '');
+                pill.dataset.pct = pct;
+                pill.textContent = pct + '%';
+                pill.onclick = () => toggleTierSelection(pct);
+                grid.appendChild(pill);
+            });
+            updateMatrixTierSummary();
+        }
+
+        function toggleTierSelection(pct) {
+            if (selectedMatrixTiers.includes(pct)) {
+                if (selectedMatrixTiers.length <= 1) {
+                    alert('At least one percentage tier must be selected.');
+                    return;
+                }
+                selectedMatrixTiers = selectedMatrixTiers.filter(p => p !== pct);
+            } else {
+                selectedMatrixTiers.push(pct);
+                selectedMatrixTiers.sort((a, b) => a - b);
+            }
+            document.querySelectorAll('.pct-tier-pill').forEach(pill => {
+                const p = parseFloat(pill.dataset.pct);
+                pill.classList.toggle('selected', selectedMatrixTiers.includes(p));
+            });
+            updateMatrixTierSummary();
+        }
+
+        function selectTierPreset(preset) {
+            if (preset === 'all') selectedMatrixTiers = [...ALL_PERCENTAGE_TIERS];
+            else if (preset === 'std5') selectedMatrixTiers = [5, 10, 25, 75, 100];
+            else if (preset === 'deciles') selectedMatrixTiers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+            else if (preset === 'fine') selectedMatrixTiers = [1, 2, 5, 10, 15, 20, 25];
+            document.querySelectorAll('.pct-tier-pill').forEach(pill => {
+                const p = parseFloat(pill.dataset.pct);
+                pill.classList.toggle('selected', selectedMatrixTiers.includes(p));
+            });
+            updateMatrixTierSummary();
+            executeMultiPercentageMatrix();
+        }
+
+        function updateMatrixTierSummary() {
+            const el = document.getElementById('matrixTierSummaryText');
+            if (el) el.textContent = `${selectedMatrixTiers.length} Tiers: ${selectedMatrixTiers.map(p => p + '%').join(', ')}`;
         }
 
         function updateIntensity(val) {
@@ -1652,14 +2867,25 @@
             document.getElementById('intensityValueBox').textContent = val;
         }
 
-        function selectPreset(pct) {
-            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-            if (event && event.target) event.target.classList.add('active');
+        function selectPreset(pct, btn) {
+            document.querySelectorAll('.pct-quick-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('customRgbPctInput').value = pct;
             updatePercentageFromSlider(pct);
+        }
+
+        function syncRgbPctFromInput(val) {
+            let pct = parseFloat(val);
+            if (isNaN(pct) || pct < 0.1) pct = 0.1;
+            if (pct > 100.0) pct = 100.0;
+            document.getElementById('labelPercentage').textContent = pct + '%';
+            document.getElementById('percentageSlider').value = pct;
+            document.getElementById('sliderValueBox').textContent = pct + '%';
         }
 
         function updatePercentageFromSlider(val) {
             document.getElementById('percentageSlider').value = val;
+            document.getElementById('customRgbPctInput').value = val;
             document.getElementById('labelPercentage').textContent = val + '%';
             document.getElementById('sliderValueBox').textContent = val + '%';
         }
@@ -1729,20 +2955,26 @@
             const container = document.getElementById('matrixCardsContainer');
             container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);"><span class="spinner"></span> Computing RGB multi-percentage matrix simultaneous degrading...</div>';
 
+            const tiers = (selectedMatrixTiers && selectedMatrixTiers.length > 0) ? selectedMatrixTiers : [5.0, 10.0, 25.0, 75.0, 100.0];
+            const manipMethodEl = document.getElementById('manipMethod');
+            const intensitySliderEl = document.getElementById('intensitySlider');
+            const method = manipMethodEl ? manipMethodEl.value : 'noise';
+            const intensity = intensitySliderEl ? parseInt(intensitySliderEl.value) : 50;
+
             fetch(`/api/pixel-manipulate-multi/${filename}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    percentages: [5.0, 10.0, 25.0, 75.0, 100.0],
-                    method: document.getElementById('manipMethod').value,
-                    intensity: parseInt(document.getElementById('intensitySlider').value),
+                    percentages: tiers,
+                    method: method,
+                    intensity: intensity,
                     roi: currentRoi
                 })
             })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    renderMatrixTiers(data.tiers);
+                    renderMatrixTiers(data.tiers, data.roi);
                 } else {
                     container.innerHTML = `<div style="color: #ef4444;">Matrix Error: ${data.error}</div>`;
                 }
@@ -1775,7 +3007,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    renderMatrixTiers(data.tiers);
+                    renderMatrixTiers(data.tiers, data.roi);
                 } else {
                     container.innerHTML = `<div style="color: #ef4444;">Grayscale Matrix Error: ${data.error}</div>`;
                 }
@@ -1785,20 +3017,26 @@
             });
         }
 
-        function renderMatrixTiers(tiers) {
+        function renderMatrixTiers(tiers, roi) {
             const container = document.getElementById('matrixCardsContainer');
             container.innerHTML = '';
+            updateMatrixHeaderSlotBadge();
+
+            const slotText = (roi && roi.w && roi.h) ? `Slot: (${roi.x1},${roi.y1}) ${roi.w}×${roi.h}px` : (currentRoi ? `Slot: (${currentRoi.x1},${currentRoi.y1}) ${currentRoi.w}×${currentRoi.h}px` : 'Whole Image');
 
             tiers.forEach(t => {
                 const card = document.createElement('div');
                 card.className = 'tier-card';
                 card.innerHTML = `
                     <div class="tier-header">
-                        <span>Tier ${t.percentage}%</span>
+                        <div>
+                            <span>Tier ${t.percentage}%</span>
+                            <div style="font-size: 10px; color: #a855f7; font-family: 'JetBrains Mono', monospace; font-weight: 700;">${slotText}</div>
+                        </div>
                         <span class="tier-pct-pill">${t.actual_percentage}%</span>
                     </div>
                     <div class="tier-img-container">
-                        <img src="/uploads/${t.manipulated_filename}" alt="Tier ${t.percentage}%" loading="lazy">
+                        <img src="/uploads/${t.manipulated_filename}?t=${Date.now()}" alt="Tier ${t.percentage}%" loading="lazy">
                     </div>
                     <div class="tier-stats">
                         <div class="tier-stat-row"><span>MAE (Error):</span><strong>${t.mae}</strong></div>
@@ -1880,6 +3118,814 @@
             .catch(err => {
                 btn.disabled = false;
                 btn.innerHTML = '⚡ Apply Grayscale Custom Percentage';
+                alert('Network Error: ' + err.message);
+            });
+        }
+
+        // =========================================================================
+        // BLOCK STUDIO INTERACTIVE CANVAS & 0-255 BYTE MODIFIERS
+        // =========================================================================
+
+        function setBlockSize(w, h, btn) {
+            document.getElementById('blockW').value = w;
+            document.getElementById('blockH').value = h;
+            document.getElementById('labelBlockSize').textContent = `${w} × ${h} Pixels`;
+            document.getElementById('canvasBlockInfo').textContent = `${w} × ${h} px`;
+            document.querySelectorAll('.block-chip-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            updateBlockCanvasOverlay();
+        }
+
+        function resetBlockToCenter() {
+            if (!blockCanvasImg) return;
+            const w = parseInt(document.getElementById('blockW').value) || 64;
+            const h = parseInt(document.getElementById('blockH').value) || 64;
+            const cx = Math.max(0, Math.floor((blockCanvasImg.width - w) / 2));
+            const cy = Math.max(0, Math.floor((blockCanvasImg.height - h) / 2));
+            document.getElementById('blockX').value = cx;
+            document.getElementById('blockY').value = cy;
+            updateBlockCanvasOverlay();
+        }
+
+        function syncByteInput(ch, val) {
+            let num = parseInt(val);
+            if (isNaN(num)) num = 0;
+            num = Math.max(0, Math.min(255, num));
+            
+            if (ch === 'r') {
+                document.getElementById('blockRSlider').value = num;
+                document.getElementById('blockRInput').value = num;
+                document.getElementById('blockRBinBadge').textContent = num.toString(2).padStart(8, '0');
+            } else if (ch === 'g') {
+                document.getElementById('blockGSlider').value = num;
+                document.getElementById('blockGInput').value = num;
+                document.getElementById('blockGBinBadge').textContent = num.toString(2).padStart(8, '0');
+            } else if (ch === 'b') {
+                document.getElementById('blockBSlider').value = num;
+                document.getElementById('blockBInput').value = num;
+                document.getElementById('blockBBinBadge').textContent = num.toString(2).padStart(8, '0');
+            }
+
+            const r = parseInt(document.getElementById('blockRInput').value) || 0;
+            const g = parseInt(document.getElementById('blockGInput').value) || 0;
+            const b = parseInt(document.getElementById('blockBInput').value) || 0;
+            const hex = '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+            document.getElementById('blockColorPicker').value = hex;
+            updateBlockCanvasOverlay();
+        }
+
+        function syncFromColorPicker(hex) {
+            if (!hex || hex.length < 7) return;
+            const r = parseInt(hex.substr(1, 2), 16);
+            const g = parseInt(hex.substr(3, 2), 16);
+            const b = parseInt(hex.substr(5, 2), 16);
+            syncByteInput('r', r);
+            syncByteInput('g', g);
+            syncByteInput('b', b);
+        }
+
+        function applyColorSwatch(hex) {
+            syncFromColorPicker(hex);
+        }
+
+        function stageCurrentBlock() {
+            const x = parseInt(document.getElementById('blockX').value) || 0;
+            const y = parseInt(document.getElementById('blockY').value) || 0;
+            const w = parseInt(document.getElementById('blockW').value) || 8;
+            const h = parseInt(document.getElementById('blockH').value) || 8;
+            const r = parseInt(document.getElementById('blockRInput').value) || 255;
+            const g = parseInt(document.getElementById('blockGInput').value) || 0;
+            const b = parseInt(document.getElementById('blockBInput').value) || 85;
+            const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+            const channels = document.getElementById('blockChannelSelect').value;
+            const operation = document.getElementById('blockOpSelect').value;
+
+            stagedBlocks.push({ x, y, w, h, r, g, b, hex, channels, operation });
+            renderStagedBlocksUI();
+            updateBlockCanvasOverlay();
+        }
+
+        function removeStagedBlock(idx) {
+            stagedBlocks.splice(idx, 1);
+            renderStagedBlocksUI();
+            updateBlockCanvasOverlay();
+        }
+
+        function clearStagedBlocks() {
+            stagedBlocks = [];
+            renderStagedBlocksUI();
+            updateBlockCanvasOverlay();
+        }
+
+        function renderStagedBlocksUI() {
+            const list = document.getElementById('stagedBlocksList');
+            document.getElementById('stagedCountBadge').textContent = stagedBlocks.length;
+            list.innerHTML = '';
+            stagedBlocks.forEach((blk, idx) => {
+                const item = document.createElement('div');
+                item.className = 'block-queue-item';
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: ${blk.hex}; border: 1px solid rgba(255,255,255,0.3);"></span>
+                        <span>(${blk.x},${blk.y}) ${blk.w}×${blk.h}px -> RGB(${blk.r},${blk.g},${blk.b})</span>
+                    </div>
+                    <button type="button" style="background:transparent; border:none; color:#ef4444; cursor:pointer; font-size:13px;" onclick="removeStagedBlock(${idx})">&times;</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function zoomBlockCanvas(factor) {
+            canvasZoom = Math.max(0.2, Math.min(8.0, canvasZoom * factor));
+            renderBlockCanvas();
+        }
+
+        function resetBlockCanvasZoom() {
+            canvasZoom = 1.0;
+            renderBlockCanvas();
+        }
+
+        function toggleCanvasGridLines() {
+            showCanvasGrid = !showCanvasGrid;
+            document.getElementById('btnToggleGridLines').textContent = showCanvasGrid ? '▦ Grid: ON' : '▦ Grid: OFF';
+            document.getElementById('btnToggleGridLines').style.color = showCanvasGrid ? '#ec4899' : '#94a3b8';
+            renderBlockCanvas();
+        }
+
+        function initBlockCanvas() {
+            if (!blockCanvasImg) {
+                blockCanvasImg = new Image();
+                blockCanvasImg.crossOrigin = "anonymous";
+                blockCanvasImg.src = `/uploads/${filename}?t=${Date.now()}`;
+                blockCanvasImg.onload = () => {
+                    blockImgLoaded = true;
+                    const w = blockCanvasImg.width;
+                    const h = blockCanvasImg.height;
+                    const rw = document.getElementById('roiW');
+                    const rh = document.getElementById('roiH');
+                    if (rw && (!currentRoi || rw.value === "512")) rw.value = w;
+                    if (rh && (!currentRoi || rh.value === "512")) rh.value = h;
+                    const mw = document.getElementById('matrixRoiW');
+                    const mh = document.getElementById('matrixRoiH');
+                    if (mw && (!currentRoi || mw.value === "512")) mw.value = w;
+                    if (mh && (!currentRoi || mh.value === "512")) mh.value = h;
+                    updateSlotPxTotalBadge();
+                    updateMatrixHeaderSlotBadge();
+                    attachBlockCanvasEvents();
+                    renderBlockCanvas();
+                    inspectPixelCoord(0, 0);
+                };
+            } else {
+                renderBlockCanvas();
+            }
+        }
+
+        // =========================================================================
+        // PIXEL CROP & BLOCK EXCHANGE STUDIO CONTROLS (SLOT A & SLOT B)
+        // =========================================================================
+        function setActiveExchangePickMode(mode) {
+            activeExchangePickMode = mode;
+            const btnA = document.getElementById('btnPickA');
+            const btnB = document.getElementById('btnPickB');
+            const cardA = document.getElementById('slotACard');
+            const cardB = document.getElementById('slotBCard');
+            if (btnA && btnB) {
+                btnA.classList.toggle('active', mode === 'a');
+                btnB.classList.toggle('active', mode === 'b');
+            }
+            if (cardA && cardB) {
+                cardA.classList.toggle('active-slot-a', mode === 'a');
+                cardB.classList.toggle('active-slot-b', mode === 'b');
+            }
+            const info = document.getElementById('canvasBlockInfo');
+            if (info) {
+                const w = mode === 'a' ? (document.getElementById('slotAW').value || 16) : (document.getElementById('slotBW').value || 16);
+                const h = mode === 'a' ? (document.getElementById('slotAH').value || 16) : (document.getElementById('slotBH').value || 16);
+                info.textContent = `Picking Slot ${mode.toUpperCase()} (${w}×${h} px)`;
+            }
+            renderBlockCanvas();
+        }
+
+        function selectExchangePct(pct, btn) {
+            document.querySelectorAll('.exch-pct-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('exchangePctInput').value = pct;
+            document.getElementById('labelExchangePct').textContent = pct + '%';
+        }
+
+        function syncExchangePctFromInput(val) {
+            let pct = parseFloat(val);
+            if (isNaN(pct) || pct < 0.1) pct = 0.1;
+            if (pct > 100.0) pct = 100.0;
+            document.getElementById('labelExchangePct').textContent = pct + '%';
+            document.querySelectorAll('.exch-pct-btn').forEach(b => {
+                b.classList.toggle('active', parseFloat(b.textContent) === pct);
+            });
+        }
+
+        function setExchangeBlockSize(w, h, target, btn) {
+            if (target === 'a') {
+                document.getElementById('slotAW').value = w;
+                document.getElementById('slotAH').value = h;
+            } else {
+                document.getElementById('slotBW').value = w;
+                document.getElementById('slotBH').value = h;
+            }
+            if (btn && btn.parentElement) {
+                btn.parentElement.querySelectorAll('.block-chip-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            updateExchangeCanvasOverlay();
+        }
+
+        function updateExchangeCanvasOverlay() {
+            renderBlockCanvas();
+        }
+
+        function stageCurrentExchangePair() {
+            const ax = parseInt(document.getElementById('slotAX').value) || 0;
+            const ay = parseInt(document.getElementById('slotAY').value) || 0;
+            const aw = parseInt(document.getElementById('slotAW').value) || 16;
+            const ah = parseInt(document.getElementById('slotAH').value) || 16;
+
+            const bx = parseInt(document.getElementById('slotBX').value) || 0;
+            const by = parseInt(document.getElementById('slotBY').value) || 0;
+            const bw = parseInt(document.getElementById('slotBW').value) || 16;
+            const bh = parseInt(document.getElementById('slotBH').value) || 16;
+
+            const mode = document.getElementById('exchangeOpMode').value;
+            const pct = parseFloat(document.getElementById('exchangePctInput').value) || 25.0;
+            const method = document.getElementById('exchangeMethodSelect').value;
+            const intensity = parseInt(document.getElementById('exchangeIntensitySlider').value) || 50;
+
+            stagedExchanges.push({
+                block_a: { x: ax, y: ay, w: aw, h: ah },
+                block_b: { x: bx, y: by, w: bw, h: bh },
+                mode: mode,
+                percentage: pct,
+                method: method,
+                intensity: intensity
+            });
+
+            renderStagedExchangesUI();
+            renderBlockCanvas();
+        }
+
+        function removeStagedExchange(idx) {
+            stagedExchanges.splice(idx, 1);
+            renderStagedExchangesUI();
+            renderBlockCanvas();
+        }
+
+        function clearStagedExchanges() {
+            stagedExchanges = [];
+            renderStagedExchangesUI();
+            renderBlockCanvas();
+        }
+
+        function renderStagedExchangesUI() {
+            const list = document.getElementById('stagedExchangeList');
+            const countBadge = document.getElementById('stagedExchangeCount');
+            if (countBadge) countBadge.textContent = stagedExchanges.length;
+            if (!list) return;
+            list.innerHTML = '';
+            stagedExchanges.forEach((ex, idx) => {
+                const item = document.createElement('div');
+                item.className = 'block-queue-item';
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 11px;">
+                        <span style="color: #06b6d4; font-weight: 700;">A(${ex.block_a.x},${ex.block_a.y})</span>
+                        <span style="color: #10b981;">⇄</span>
+                        <span style="color: #84cc16; font-weight: 700;">B(${ex.block_b.x},${ex.block_b.y})</span>
+                        <span style="color: #94a3b8;">[${ex.mode} | ${ex.percentage}%]</span>
+                    </div>
+                    <button type="button" style="background:transparent; border:none; color:#ef4444; cursor:pointer; font-size:13px;" onclick="removeStagedExchange(${idx})">&times;</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function executePixelExchange() {
+            const btn = document.getElementById('btnExecuteExchange');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Exchanging Pixel Blocks...';
+
+            document.getElementById('matrixViewSection').classList.add('hidden');
+            document.getElementById('singleAndGraySection').classList.remove('hidden');
+
+            const ax = parseInt(document.getElementById('slotAX').value) || 0;
+            const ay = parseInt(document.getElementById('slotAY').value) || 0;
+            const aw = parseInt(document.getElementById('slotAW').value) || 16;
+            const ah = parseInt(document.getElementById('slotAH').value) || 16;
+
+            const bx = parseInt(document.getElementById('slotBX').value) || 0;
+            const by = parseInt(document.getElementById('slotBY').value) || 0;
+            const bw = parseInt(document.getElementById('slotBW').value) || 16;
+            const bh = parseInt(document.getElementById('slotBH').value) || 16;
+
+            const mode = document.getElementById('exchangeOpMode').value;
+            const pct = parseFloat(document.getElementById('exchangePctInput').value) || 25.0;
+            const method = document.getElementById('exchangeMethodSelect').value;
+            const intensity = parseInt(document.getElementById('exchangeIntensitySlider').value) || 50;
+
+            const payload = {
+                block_a: { x: ax, y: ay, w: aw, h: ah },
+                block_b: { x: bx, y: by, w: bw, h: bh },
+                mode: mode,
+                percentage: pct,
+                method: method,
+                intensity: intensity,
+                exchanges: stagedExchanges.length > 0 ? stagedExchanges : []
+            };
+
+            fetch(`/api/pixel-exchange/${filename}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Execute Pixel Block Exchange / Swap';
+                if (data.success) {
+                    exchangeStatsData = data;
+                    renderSingleResults(data);
+                    blockCanvasImg = new Image();
+                    blockCanvasImg.crossOrigin = "anonymous";
+                    blockCanvasImg.src = `/uploads/${data.manipulated_filename}?t=${Date.now()}`;
+                    blockCanvasImg.onload = () => {
+                        offscreenCtx = null;
+                        renderBlockCanvas();
+                    };
+                } else {
+                    alert('Pixel Exchange Error: ' + data.error);
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Execute Pixel Block Exchange / Swap';
+                alert('Network Error: ' + err.message);
+            });
+        }
+
+        function downloadExchangeExcelReport() {
+            const ax = parseInt(document.getElementById('slotAX').value) || 0;
+            const ay = parseInt(document.getElementById('slotAY').value) || 0;
+            const aw = parseInt(document.getElementById('slotAW').value) || 16;
+            const ah = parseInt(document.getElementById('slotAH').value) || 16;
+
+            const bx = parseInt(document.getElementById('slotBX').value) || 0;
+            const by = parseInt(document.getElementById('slotBY').value) || 0;
+            const bw = parseInt(document.getElementById('slotBW').value) || 16;
+            const bh = parseInt(document.getElementById('slotBH').value) || 16;
+
+            const mode = document.getElementById('exchangeOpMode').value;
+            const pct = parseFloat(document.getElementById('exchangePctInput').value) || 25.0;
+            const method = document.getElementById('exchangeMethodSelect').value;
+            const intensity = parseInt(document.getElementById('exchangeIntensitySlider').value) || 50;
+
+            let url = `/export-manipulation-excel/${filename}?is_exchange=true&ax=${ax}&ay=${ay}&aw=${aw}&ah=${ah}&bx=${bx}&by=${by}&bw=${bw}&bh=${bh}&exchange_mode=${mode}&percentage=${pct}&method=${method}&intensity=${intensity}`;
+            if (stagedExchanges.length > 0) {
+                url += `&exchanges=${encodeURIComponent(JSON.stringify(stagedExchanges))}`;
+            }
+            window.location.href = url;
+        }
+
+        function paintPixelAtCoord(x, y) {
+            const r = parseInt(document.getElementById('blockRInput').value) || 255;
+            const g = parseInt(document.getElementById('blockGInput').value) || 0;
+            const b = parseInt(document.getElementById('blockBInput').value) || 85;
+            const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+            const channels = document.getElementById('blockChannelSelect').value;
+            const operation = document.getElementById('blockOpSelect').value;
+            const bw = parseInt(document.getElementById('blockW').value) || 8;
+            const bh = parseInt(document.getElementById('blockH').value) || 8;
+
+            const existingIdx = stagedBlocks.findIndex(blk => Math.abs(blk.x - x) < bw && Math.abs(blk.y - y) < bh);
+            if (existingIdx !== -1) {
+                stagedBlocks[existingIdx] = { x, y, w: bw, h: bh, r, g, b, hex, channels, operation };
+            } else {
+                stagedBlocks.push({ x, y, w: bw, h: bh, r, g, b, hex, channels, operation });
+            }
+            renderStagedBlocksUI();
+            renderBlockCanvas();
+        }
+
+        function attachBlockCanvasEvents() {
+            const canvas = document.getElementById('blockStudioCanvas');
+            if (!canvas || canvas.dataset.eventsAttached) return;
+            canvas.dataset.eventsAttached = "true";
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!blockCanvasImg) return;
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clickX = Math.floor((e.clientX - rect.left) * scaleX);
+                const clickY = Math.floor((e.clientY - rect.top) * scaleY);
+
+                const imgX = Math.max(0, Math.min(blockCanvasImg.width - 1, Math.floor(clickX / canvasZoom)));
+                const imgY = Math.max(0, Math.min(blockCanvasImg.height - 1, Math.floor(clickY / canvasZoom)));
+
+                canvasHoverX = imgX;
+                canvasHoverY = imgY;
+
+                document.getElementById('canvasCursorCoords').textContent = `(X: ${imgX}, Y: ${imgY})`;
+                inspectPixelCoord(imgX, imgY);
+
+                if (isCropDragging) {
+                    const x1 = Math.min(cropDragStartX, imgX);
+                    const y1 = Math.min(cropDragStartY, imgY);
+                    const w = Math.max(1, Math.abs(imgX - cropDragStartX) + 1);
+                    const h = Math.max(1, Math.abs(imgY - cropDragStartY) + 1);
+                    syncAllSlotInputs(x1, y1, w, h);
+                    renderBlockCanvas();
+                } else if (isMouseDownOnCanvas) {
+                    if (activeViewTab === 'exchange') {
+                        if (activeExchangePickMode === 'a') {
+                            document.getElementById('slotAX').value = imgX;
+                            document.getElementById('slotAY').value = imgY;
+                        } else {
+                            document.getElementById('slotBX').value = imgX;
+                            document.getElementById('slotBY').value = imgY;
+                        }
+                        renderBlockCanvas();
+                    } else if (activeViewTab === 'block' && canvasDrawingMode === 'paint') {
+                        paintPixelAtCoord(imgX, imgY);
+                    }
+                }
+            });
+
+            canvas.addEventListener('mousedown', (e) => {
+                isMouseDownOnCanvas = true;
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clickX = Math.floor((e.clientX - rect.left) * scaleX);
+                const clickY = Math.floor((e.clientY - rect.top) * scaleY);
+                const imgX = Math.max(0, Math.min(blockCanvasImg.width - 1, Math.floor(clickX / canvasZoom)));
+                const imgY = Math.max(0, Math.min(blockCanvasImg.height - 1, Math.floor(clickY / canvasZoom)));
+
+                if (activeViewTab === 'exchange') {
+                    if (activeExchangePickMode === 'a') {
+                        document.getElementById('slotAX').value = imgX;
+                        document.getElementById('slotAY').value = imgY;
+                    } else {
+                        document.getElementById('slotBX').value = imgX;
+                        document.getElementById('slotBY').value = imgY;
+                    }
+                    renderBlockCanvas();
+                } else if (activeViewTab === 'block' && canvasDrawingMode === 'paint') {
+                    paintPixelAtCoord(imgX, imgY);
+                } else {
+                    // Slot Rectangle Dragging (Active in Block, Matrix, Single, etc.)
+                    isCropDragging = true;
+                    cropDragStartX = imgX;
+                    cropDragStartY = imgY;
+                    syncAllSlotInputs(imgX, imgY, 1, 1);
+                    renderBlockCanvas();
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (isCropDragging) {
+                    isCropDragging = false;
+                    renderBlockCanvas();
+                }
+                isMouseDownOnCanvas = false;
+            });
+        }
+
+        function updateBlockCanvasOverlay() {
+            renderBlockCanvas();
+        }
+
+        function renderBlockCanvas() {
+            if (!blockCanvasImg || !blockImgLoaded) return;
+            const canvas = document.getElementById('blockStudioCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const w = blockCanvasImg.width;
+            const h = blockCanvasImg.height;
+
+            canvas.width = Math.round(w * canvasZoom);
+            canvas.height = Math.round(h * canvasZoom);
+
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(blockCanvasImg, 0, 0, canvas.width, canvas.height);
+
+            // 1. RENDER CURRENT ROI CROP SLOT OVERLAY (For Matrix & Crop modes)
+            if (currentRoi && (activeViewTab === 'matrix' || isCanvasCropMode)) {
+                const rx = Math.round(currentRoi.x1 * canvasZoom);
+                const ry = Math.round(currentRoi.y1 * canvasZoom);
+                const rw = Math.round(currentRoi.w * canvasZoom);
+                const rh = Math.round(currentRoi.h * canvasZoom);
+
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+                ctx.fillRect(rx, ry, rw, rh);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeRect(rx, ry, rw, rh);
+                ctx.setLineDash([]);
+
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillText(`Target Matrix Slot (${currentRoi.x1},${currentRoi.y1}) ${currentRoi.w}×${currentRoi.h}px`, rx + 4, Math.max(14, ry - 4));
+            }
+
+            // 2. RENDER EXCHANGE STUDIO OVERLAYS (SLOT A & SLOT B)
+            if (activeViewTab === 'exchange') {
+                // Staged exchange connections
+                stagedExchanges.forEach(ex => {
+                    const ax = Math.round(ex.block_a.x * canvasZoom);
+                    const ay = Math.round(ex.block_a.y * canvasZoom);
+                    const aw = Math.round(ex.block_a.w * canvasZoom);
+                    const ah = Math.round(ex.block_a.h * canvasZoom);
+
+                    const bx = Math.round(ex.block_b.x * canvasZoom);
+                    const by = Math.round(ex.block_b.y * canvasZoom);
+                    const bw = Math.round(ex.block_b.w * canvasZoom);
+                    const bh = Math.round(ex.block_b.h * canvasZoom);
+
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeRect(ax, ay, aw, ah);
+                    ctx.strokeRect(bx, by, bw, bh);
+
+                    ctx.beginPath();
+                    ctx.moveTo(ax + aw / 2, ay + ah / 2);
+                    ctx.lineTo(bx + bw / 2, by + bh / 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                });
+
+                // Slot A (Source, Cyan)
+                const ax = parseInt(document.getElementById('slotAX').value) || 0;
+                const ay = parseInt(document.getElementById('slotAY').value) || 0;
+                const aw = parseInt(document.getElementById('slotAW').value) || 16;
+                const ah = parseInt(document.getElementById('slotAH').value) || 16;
+
+                const asx = Math.round(ax * canvasZoom);
+                const asy = Math.round(ay * canvasZoom);
+                const asw = Math.round(aw * canvasZoom);
+                const ash = Math.round(ah * canvasZoom);
+
+                ctx.fillStyle = 'rgba(6, 182, 212, 0.45)';
+                ctx.fillRect(asx, asy, asw, ash);
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = activeExchangePickMode === 'a' ? 3 : 2;
+                ctx.setLineDash(activeExchangePickMode === 'a' ? [4, 4] : []);
+                ctx.strokeRect(asx, asy, asw, ash);
+                ctx.setLineDash([]);
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#06b6d4';
+                ctx.fillText(`🟦 Slot A (${ax},${ay}) ${aw}×${ah}`, asx + 4, Math.max(12, asy - 4));
+
+                // Slot B (Target, Lime)
+                const bx = parseInt(document.getElementById('slotBX').value) || 0;
+                const by = parseInt(document.getElementById('slotBY').value) || 0;
+                const bw = parseInt(document.getElementById('slotBW').value) || 16;
+                const bh = parseInt(document.getElementById('slotBH').value) || 16;
+
+                const bsx = Math.round(bx * canvasZoom);
+                const bsy = Math.round(by * canvasZoom);
+                const bsw = Math.round(bw * canvasZoom);
+                const bsh = Math.round(bh * canvasZoom);
+
+                ctx.fillStyle = 'rgba(132, 204, 22, 0.45)';
+                ctx.fillRect(bsx, bsy, bsw, bsh);
+                ctx.strokeStyle = '#84cc16';
+                ctx.lineWidth = activeExchangePickMode === 'b' ? 3 : 2;
+                ctx.setLineDash(activeExchangePickMode === 'b' ? [4, 4] : []);
+                ctx.strokeRect(bsx, bsy, bsw, bsh);
+                ctx.setLineDash([]);
+
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#84cc16';
+                ctx.fillText(`🟩 Slot B (${bx},${by}) ${bw}×${bh}`, bsx + 4, Math.max(12, bsy - 4));
+
+                // Exchange connection line / arrow
+                ctx.beginPath();
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.moveTo(asx + asw / 2, asy + ash / 2);
+                ctx.lineTo(bsx + bsw / 2, by + bsh / 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // 3. RENDER PIXEL BLOCK STUDIO OVERLAYS (Block Tab)
+            if (activeViewTab === 'block') {
+                // Draw Staged Blocks
+                stagedBlocks.forEach(blk => {
+                    const sx = Math.round(blk.x * canvasZoom);
+                    const sy = Math.round(blk.y * canvasZoom);
+                    const sw = Math.round(blk.w * canvasZoom);
+                    const sh = Math.round(blk.h * canvasZoom);
+
+                    ctx.fillStyle = blk.hex;
+                    ctx.globalAlpha = 0.85;
+                    ctx.fillRect(sx, sy, sw, sh);
+                    ctx.globalAlpha = 1.0;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(sx, sy, sw, sh);
+                });
+
+                // Draw Current Selected Slot Overlay with Target Byte Color!
+                const curX = currentRoi ? currentRoi.x1 : (parseInt(document.getElementById('blockX').value) || 0);
+                const curY = currentRoi ? currentRoi.y1 : (parseInt(document.getElementById('blockY').value) || 0);
+                const curW = currentRoi ? currentRoi.w : (parseInt(document.getElementById('blockW').value) || 16);
+                const curH = currentRoi ? currentRoi.h : (parseInt(document.getElementById('blockH').value) || 16);
+                const r = parseInt(document.getElementById('blockRInput').value) || 255;
+                const g = parseInt(document.getElementById('blockGInput').value) || 0;
+                const b = parseInt(document.getElementById('blockBInput').value) || 85;
+                const curHex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+
+                const targetLabel = document.getElementById('canvasTargetByteLabel');
+                if (targetLabel) targetLabel.textContent = `RGB(${r}, ${g}, ${b}) (${curHex})`;
+
+                const bx = Math.round(curX * canvasZoom);
+                const by = Math.round(curY * canvasZoom);
+                const bw = Math.round(curW * canvasZoom);
+                const bh = Math.round(curH * canvasZoom);
+
+                ctx.fillStyle = curHex;
+                ctx.globalAlpha = 0.50;
+                ctx.fillRect(bx, by, bw, bh);
+                ctx.globalAlpha = 1.0;
+
+                // Glowing neon border matching the chosen color
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(bx, by, bw, bh);
+                ctx.setLineDash([]);
+
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#ec4899';
+                ctx.fillText(`Target Slot (${curX},${curY}) ${curW}×${curH}px | Byte: ${curHex}`, bx + 4, Math.max(14, by - 4));
+            }
+
+            // 4. Grid lines overlay if zoomed in
+            if (showCanvasGrid && canvasZoom >= 3.0) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+                ctx.lineWidth = 0.5;
+                for (let x = 0; x <= w; x++) {
+                    ctx.beginPath();
+                    ctx.moveTo(x * canvasZoom, 0);
+                    ctx.lineTo(x * canvasZoom, canvas.height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y <= h; y++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y * canvasZoom);
+                    ctx.lineTo(canvas.width, y * canvasZoom);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        let offscreenCtx = null;
+        function getOffscreenContext() {
+            if (!offscreenCtx && blockCanvasImg && blockImgLoaded) {
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = blockCanvasImg.width;
+                offCanvas.height = blockCanvasImg.height;
+                offscreenCtx = offCanvas.getContext('2d');
+                offscreenCtx.drawImage(blockCanvasImg, 0, 0);
+            }
+            return offscreenCtx;
+        }
+
+        function inspectPixelCoord(x, y) {
+            const ctx = getOffscreenContext();
+            if (ctx) {
+                try {
+                    const p = ctx.getImageData(x, y, 1, 1).data;
+                    const r = p[0], g = p[1], b = p[2];
+                    const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+                    document.getElementById('currentPixelCoordBadge').textContent = `(X: ${x}, Y: ${y})`;
+                    document.getElementById('currentPixelSwatch').style.backgroundColor = hex;
+                    document.getElementById('currentPixelRgbText').textContent = `RGB(${r}, ${g}, ${b})`;
+                    document.getElementById('currentPixelHexText').textContent = hex;
+                    document.getElementById('currentPixelBinText').textContent = `R:${r.toString(2).padStart(8,'0')} G:${g.toString(2).padStart(8,'0')} B:${b.toString(2).padStart(8,'0')}`;
+                    document.getElementById('canvasCursorRgb').textContent = `RGB(${r}, ${g}, ${b}) (${hex})`;
+                    return;
+                } catch(e) {}
+            }
+
+            fetch(`/api/pixel-at-coord/${filename}?x=${x}&y=${y}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('currentPixelCoordBadge').textContent = `(X: ${data.x}, Y: ${data.y})`;
+                    document.getElementById('currentPixelSwatch').style.backgroundColor = data.hex;
+                    document.getElementById('currentPixelRgbText').textContent = `RGB(${data.r}, ${data.g}, ${data.b})`;
+                    document.getElementById('currentPixelHexText').textContent = data.hex;
+                    document.getElementById('currentPixelBinText').textContent = `R:${data.r_bin} G:${data.g_bin} B:${data.b_bin}`;
+                    document.getElementById('canvasCursorRgb').textContent = `RGB(${data.r}, ${data.g}, ${data.b}) (${data.hex})`;
+                }
+            });
+        }
+
+        function executeBlockManipulation() {
+            const btn = document.getElementById('btnApplyBlock');
+            const qbtn = document.getElementById('btnQuickApplyBytes');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span> Applying Pixel Bytes...';
+            }
+            if (qbtn) {
+                qbtn.disabled = true;
+                qbtn.innerHTML = '<span class="spinner"></span> Applying...';
+            }
+
+            document.getElementById('matrixViewSection').classList.add('hidden');
+            document.getElementById('singleAndGraySection').classList.remove('hidden');
+
+            let x, y, w, h;
+            if (currentRoi && currentRoi.w > 0 && currentRoi.h > 0) {
+                x = currentRoi.x1;
+                y = currentRoi.y1;
+                w = currentRoi.w;
+                h = currentRoi.h;
+                syncAllSlotInputs(x, y, w, h);
+            } else {
+                x = parseInt(document.getElementById('blockX').value) || 0;
+                y = parseInt(document.getElementById('blockY').value) || 0;
+                w = parseInt(document.getElementById('blockW').value) || 16;
+                h = parseInt(document.getElementById('blockH').value) || 16;
+                currentRoi = { x1: x, y1: y, x2: x + w, y2: y + h, w: w, h: h };
+            }
+
+            const r = parseInt(document.getElementById('blockRInput').value) || 255;
+            const g = parseInt(document.getElementById('blockGInput').value) || 0;
+            const b = parseInt(document.getElementById('blockBInput').value) || 85;
+            const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+            const channels = document.getElementById('blockChannelSelect').value;
+            const operation = document.getElementById('blockOpSelect').value;
+
+            const blocksToApply = stagedBlocks.length > 0 ? stagedBlocks : [
+                { x, y, w, h, r, g, b, hex, channels, operation }
+            ];
+
+            const payload = {
+                operation: operation,
+                channels: channels === 'all' ? ['R', 'G', 'B'] : [channels],
+                roi: { x1: x, y1: y, x2: x + w, y2: y + h },
+                op_params: {
+                    r_val: r,
+                    g_val: g,
+                    b_val: b,
+                    hex_color: hex,
+                    blocks: blocksToApply
+                }
+            };
+
+            fetch(`/api/pixel-custom-byte-manipulate/${filename}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '🎨 Apply Pixel Block Color & Byte Changes';
+                }
+                if (qbtn) {
+                    qbtn.disabled = false;
+                    qbtn.innerHTML = '⚡ Apply Bytes to Slot';
+                }
+                if (data.success) {
+                    blockStatsData = data;
+                    renderSingleResults(data);
+                    blockCanvasImg = new Image();
+                    blockCanvasImg.crossOrigin = "anonymous";
+                    blockCanvasImg.src = `/uploads/${data.manipulated_filename}?t=${Date.now()}`;
+                    blockCanvasImg.onload = () => {
+                        offscreenCtx = null;
+                        renderBlockCanvas();
+                    };
+                } else {
+                    alert('Pixel Block Error: ' + data.error);
+                }
+            })
+            .catch(err => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '🎨 Apply Pixel Block Color & Byte Changes';
+                }
+                if (qbtn) {
+                    qbtn.disabled = false;
+                    qbtn.innerHTML = '⚡ Apply Bytes to Slot';
+                }
                 alert('Network Error: ' + err.message);
             });
         }
@@ -1991,7 +4037,7 @@
         function renderTableRGB(records) {
             document.getElementById('tableRecordsCount').textContent = records ? records.length : 0;
             document.getElementById('pixelTableHead').innerHTML = `
-                <tr><th>Coord</th><th>Status</th><th>Original RGB</th><th>Manipulated RGB</th><th>Delta (Δ)</th></tr>
+                <tr><th>Coord</th><th>Status</th><th>Original RGB & Binary</th><th>Manipulated RGB & Binary</th><th>Delta (Δ)</th></tr>
             `;
             const tbody = document.getElementById('pixelTableBody');
             tbody.innerHTML = '';
@@ -2002,9 +4048,15 @@
                 tr.innerHTML = `
                     <td>(${r.x}, ${r.y})</td>
                     <td><span class="status-badge ${r.is_manipulated ? 'manipulated' : 'unchanged'}">${r.is_manipulated ? 'MODIFIED' : 'INTACT'}</span></td>
-                    <td><span class="swatch-small" style="background:#${r.orig_hex}"></span>RGB(${r.orig_r},${r.orig_g},${r.orig_b})</td>
-                    <td><span class="swatch-small" style="background:#${r.manip_hex}"></span>RGB(${r.manip_r},${r.manip_g},${r.manip_b})</td>
-                    <td>ΔR:${r.diff_r}, ΔG:${r.diff_g}, ΔB:${r.diff_b}</td>
+                    <td>
+                        <div><span class="swatch-small" style="background:#${r.orig_hex}"></span>RGB(${r.orig_r},${r.orig_g},${r.orig_b})</div>
+                        <div style="font-size:10px; color:#94a3b8; font-family:'JetBrains Mono',monospace;">${r.orig_bin || ''}</div>
+                    </td>
+                    <td>
+                        <div><span class="swatch-small" style="background:#${r.manip_hex}"></span>RGB(${r.manip_r},${r.manip_g},${r.manip_b})</div>
+                        <div style="font-size:10px; color:#ec4899; font-family:'JetBrains Mono',monospace;">${r.manip_bin || ''}</div>
+                    </td>
+                    <td style="font-weight:700;">ΔR:${r.diff_r}, ΔG:${r.diff_g}, ΔB:${r.diff_b}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -2034,15 +4086,37 @@
         }
 
         function downloadExcelReport() {
+            if (activeViewTab === 'exchange') {
+                downloadExchangeExcelReport();
+                return;
+            }
             let url = `/export-manipulation-excel/${filename}?`;
             if (activeViewTab === 'gray') {
                 const pct = document.getElementById('grayCustomPctInput').value || '37';
                 url += `is_gray=true&is_gray_percentage=true&percentage=${pct}&gray_method=${document.getElementById('grayMethodSelect').value}&op_type=${document.getElementById('grayOpSelect').value}&intensity=${document.getElementById('grayIntensitySlider').value}`;
+                if (currentRoi) {
+                    url += `&roi_x1=${currentRoi.x1}&roi_y1=${currentRoi.y1}&roi_x2=${currentRoi.x2}&roi_y2=${currentRoi.y2}`;
+                }
+            } else if (activeViewTab === 'block') {
+                const r = document.getElementById('blockRInput').value || '255';
+                const g = document.getElementById('blockGInput').value || '0';
+                const b = document.getElementById('blockBInput').value || '85';
+                const hex = document.getElementById('blockColorPicker').value || '#ff0055';
+                const op = document.getElementById('blockOpSelect').value || 'set_value';
+                const ch = document.getElementById('blockChannelSelect').value || 'all';
+                const bx = parseInt(document.getElementById('blockX').value) || 0;
+                const by = parseInt(document.getElementById('blockY').value) || 0;
+                const bw = parseInt(document.getElementById('blockW').value) || 8;
+                const bh = parseInt(document.getElementById('blockH').value) || 8;
+                url += `is_custom=true&operation=${op}&channels=${ch}&r_val=${r}&g_val=${g}&b_val=${b}&hex_color=${encodeURIComponent(hex)}&roi_x1=${bx}&roi_y1=${by}&roi_x2=${bx + bw}&roi_y2=${by + bh}`;
+                if (stagedBlocks.length > 0) {
+                    url += `&blocks=${encodeURIComponent(JSON.stringify(stagedBlocks))}`;
+                }
             } else {
                 url += `percentage=${document.getElementById('percentageSlider').value}&method=${document.getElementById('manipMethod').value}&intensity=${document.getElementById('intensitySlider').value}`;
-            }
-            if (currentRoi) {
-                url += `&roi_x1=${currentRoi.x1}&roi_y1=${currentRoi.y1}&roi_x2=${currentRoi.x2}&roi_y2=${currentRoi.y2}`;
+                if (currentRoi) {
+                    url += `&roi_x1=${currentRoi.x1}&roi_y1=${currentRoi.y1}&roi_x2=${currentRoi.x2}&roi_y2=${currentRoi.y2}`;
+                }
             }
             window.location.href = url;
         }
@@ -2190,6 +4264,8 @@
 
         // INITIAL LOAD
         window.addEventListener('DOMContentLoaded', () => {
+            initMatrixTierSelector();
+            initBlockCanvas();
             executeMultiPercentageMatrix();
         });
     </script>
